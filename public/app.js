@@ -64,7 +64,7 @@ const actions = {
       $('#jwtBody').textContent = JSON.stringify(body, null, 2);
       if (body.exp) {
         const exp = new Date(body.exp * 1000);
-        setMsg($('#jwtMsg'), (exp < new Date() ? '✗ Expire ho chuka: ' : '✓ Expire hoga: ') + exp.toLocaleString(), exp >= new Date());
+        setMsg($('#jwtMsg'), (exp < new Date() ? '✗ Expired on: ' : '✓ Expires on: ') + exp.toLocaleString(), exp >= new Date());
       } else setMsg($('#jwtMsg'), '✓ Decoded (no exp field)');
     } catch (e) { $('#jwtHead').textContent = $('#jwtBody').textContent = ''; setMsg($('#jwtMsg'), '✗ ' + e.message, false); }
   },
@@ -275,10 +275,23 @@ $('#imgRun').addEventListener('click', async (e) => {
   $('#imgAll').hidden = !img.results.some((r) => r && !r.error);
   btn.disabled = false;
 });
-$('#imgAll').addEventListener('click', () => {
-  img.results.forEach((r, i) => r && !r.error && setTimeout(() => {
-    const a = document.createElement('a'); a.href = r.url; a.download = r.name; a.click();
-  }, i * 250));
+// Several files → one ZIP (browsers block a burst of separate downloads).
+$('#imgAll').addEventListener('click', async (e) => {
+  const ok = img.results.filter((r) => r && !r.error);
+  const save = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.append(a); a.click(); a.remove(); };
+  if (ok.length === 1) return save(ok[0].url, ok[0].name);
+  const btn = e.currentTarget, label = btn.textContent; btn.disabled = true; btn.textContent = 'Zipping…';
+  try {
+    const { zipSync } = await import('/vendor/fflate/fflate.js');
+    const entries = {}, used = new Set();
+    for (const r of ok) {
+      let n = r.name, k = 2; while (used.has(n)) n = r.name.replace(/(\.[^.]+)$/, `-${k++}$1`); used.add(n);
+      entries[n] = [new Uint8Array(await r.blob.arrayBuffer()), { level: 0 }];
+    }
+    const url = URL.createObjectURL(new Blob([zipSync(entries)], { type: 'application/zip' }));
+    save(url, 'compressed-images.zip'); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) { setMsg($('#imgMsg'), '✗ Could not create the ZIP: ' + err.message, false); }
+  btn.disabled = false; btn.textContent = label;
 });
 $('#imgClear').addEventListener('click', () => {
   img.files.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
