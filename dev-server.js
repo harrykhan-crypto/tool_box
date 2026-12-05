@@ -52,7 +52,10 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     res.end(data);
   } catch (err) {
-    if (err.code === 'ENOENT' || err.code === 'ERR_MODULE_NOT_FOUND') { res.writeHead(404); return res.end('Not found'); }
+    if (err.code === 'ENOENT' || err.code === 'ERR_MODULE_NOT_FOUND') {
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(await fs.readFile(path.join(root, 'public', '404.html')).catch(() => 'Not found'));
+    }
     console.error(err);
     if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Server error', detail: err.message }));
