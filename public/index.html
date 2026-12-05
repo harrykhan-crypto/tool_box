@@ -3,205 +3,461 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Toolbox — 5 useful tools in one place</title>
-  <meta name="description" content="Dev toolbox, SEO checker, invoice PDF generator, OG image maker and link shortener with QR codes. Free and fast." />
-  <meta property="og:title" content="Toolbox — 5 useful tools" />
-  <meta property="og:description" content="Dev tools, SEO checker, invoices, OG images and short links." />
-  <meta property="og:image" content="/api/og?title=Toolbox&subtitle=5%20useful%20tools%20in%20one%20place&theme=gradient" />
+  <title>Toolbox — 5 power tools. One workspace.</title>
+  <meta name="description" content="Dev toolbox, SEO checker, invoice PDF generator, OG image maker and link shortener with QR codes. Free, fast, no signup." />
+  <meta name="theme-color" content="#05060c" />
+  <meta property="og:title" content="Toolbox — 5 power tools. One workspace." />
+  <meta property="og:description" content="Dev tools, SEO checker, invoices, OG images and short links. Free, no signup." />
+  <meta property="og:image" content="/api/og?title=Toolbox&subtitle=5%20power%20tools.%20One%20workspace.&theme=gradient" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><span class="logo">⚡</span> Toolbox</div>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="dev">🧰 Dev Tools</button>
-      <button class="tab" data-tab="seo">🔍 SEO Checker</button>
-      <button class="tab" data-tab="invoice">🧾 Invoice</button>
-      <button class="tab" data-tab="og">🖼️ OG Image</button>
-      <button class="tab" data-tab="short">🔗 Short Link</button>
+  <!-- ambient background -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="noise"></div>
+    <div class="scanline"></div>
+  </div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <!-- ===== NAV ===== -->
+  <header class="nav">
+    <a href="#top" class="brand">
+      <span class="logo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+      <span class="brand-text" data-scramble>TOOLBOX</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features" data-scramble>Features</a>
+      <a href="#how" data-scramble>How it works</a>
+      <a href="#pricing" data-scramble>Pricing</a>
+      <a href="#faq" data-scramble>FAQ</a>
     </nav>
+    <a href="#app" class="btn btn-sm nav-cta"><span>Launch app</span><svg viewBox="0 0 24 24" class="i"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </header>
 
-  <main>
-    <!-- 1. DEV TOOLS -->
-    <section id="dev" class="panel active">
-      <h1>Developer Toolbox</h1>
-      <p class="lead">Roz ke chhote kaam, ek jagah.</p>
-      <div class="subtabs">
-        <button class="sub active" data-sub="json">JSON</button>
-        <button class="sub" data-sub="b64">Base64</button>
-        <button class="sub" data-sub="urlenc">URL Encode</button>
-        <button class="sub" data-sub="jwt">JWT Decode</button>
-        <button class="sub" data-sub="hash">Hash</button>
-        <button class="sub" data-sub="uuid">UUID</button>
-        <button class="sub" data-sub="time">Timestamp</button>
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="top">
+    <a href="#app" class="pill reveal">
+      <span class="pill-dot"></span>
+      <span class="mono">v2.0</span> Free forever · No signup · Open API
+      <svg viewBox="0 0 24 24" class="i"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+
+    <h1 class="hero-title reveal">
+      <span class="glitch" data-text="SHIP FASTER.">SHIP FASTER.</span>
+      <span class="line2">with <span class="grad-text">5 power tools</span></span>
+      <span class="line3">in <span class="rotator" data-words="one workspace.|zero signups.|your browser.|one click."></span><span class="caret">_</span></span>
+    </h1>
+
+    <p class="hero-sub reveal">
+      JSON, JWT, hashes, SEO audits, PDF invoices, social cards aur short links —
+      sab kuch ek hi jagah. <span class="hl">Fast. Free. Bina login.</span>
+    </p>
+
+    <div class="hero-cta reveal">
+      <a href="#app" class="btn btn-lg btn-glow"><span>Start building — it's free</span><svg viewBox="0 0 24 24" class="i"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#features" class="btn btn-lg btn-ghost"><span>Explore features</span></a>
+    </div>
+
+    <!-- terminal mock -->
+    <div class="terminal reveal" aria-hidden="true">
+      <div class="term-bar"><i></i><i></i><i></i><span class="mono">~/toolbox — zsh</span></div>
+      <pre class="term-body mono" id="termBody"></pre>
+    </div>
+  </section>
+
+  <!-- ===== FLOWING MARQUEE ===== -->
+  <section class="marquee-wrap" aria-hidden="true">
+    <div class="marquee">
+      <div class="marquee-track">
+        <span>JSON FORMATTER</span><b>✦</b><span>BASE64</span><b>✦</b><span>JWT DECODER</span><b>✦</b><span>SHA-256</span><b>✦</b><span>UUID v4</span><b>✦</b><span>UNIX TIME</span><b>✦</b><span>SEO AUDIT</span><b>✦</b><span>PDF INVOICES</span><b>✦</b><span>OG IMAGES</span><b>✦</b><span>SHORT LINKS</span><b>✦</b><span>QR CODES</span><b>✦</b>
+      </div>
+    </div>
+    <div class="marquee reverse outline">
+      <div class="marquee-track">
+        <span>NO SIGNUP</span><b>◆</b><span>NO TRACKING</span><b>◆</b><span>EDGE FAST</span><b>◆</b><span>OPEN API</span><b>◆</b><span>FREE FOREVER</span><b>◆</b><span>BUILT ON VERCEL</span><b>◆</b><span>NODE.JS</span><b>◆</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section class="stats reveal">
+    <div class="stat"><div class="stat-num" data-count="5">0</div><div class="stat-label">Power tools</div></div>
+    <div class="stat"><div class="stat-num" data-count="7">0</div><div class="stat-label">Dev utilities</div></div>
+    <div class="stat"><div class="stat-num"><span data-count="0">0</span></div><div class="stat-label">Signups required</div></div>
+    <div class="stat"><div class="stat-num"><span data-count="100">0</span>%</div><div class="stat-label">Free, forever</div></div>
+  </section>
+
+  <!-- ===== FEATURES (BENTO) ===== -->
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <span class="eyebrow mono">// 01 — FEATURES</span>
+      <h2><span data-scramble-view>Everything you need.</span><br /><span class="muted">Nothing you don't.</span></h2>
+    </div>
+
+    <div class="bento">
+      <article class="tile t-wide reveal spot" data-open="dev">
+        <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div>
+        <h3>Dev Toolbox</h3>
+        <p>JSON format/minify, Base64, URL encode, JWT decode, MD5/SHA hashes, UUIDs aur timestamps — 7 tools, ek tab.</p>
+        <div class="chips mono"><span>JSON</span><span>JWT</span><span>SHA-256</span><span>UUID</span><span>Base64</span><span>Unix</span></div>
+        <div class="code-flow mono" aria-hidden="true">
+          <div class="cf-track">
+            <span>{"status":"ok","ms":12}</span><span>eyJhbGciOiJIUzI1NiJ9</span><span>9f86d081884c7d65…</span><span>550e8400-e29b-41d4</span><span>1764950400</span><span>aGVsbG8gd29ybGQ=</span>
+            <span>{"status":"ok","ms":12}</span><span>eyJhbGciOiJIUzI1NiJ9</span><span>9f86d081884c7d65…</span><span>550e8400-e29b-41d4</span><span>1764950400</span><span>aGVsbG8gd29ybGQ=</span>
+          </div>
+        </div>
+        <span class="tile-go">Open →</span>
+      </article>
+
+      <article class="tile reveal spot" data-open="seo">
+        <div class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3>SEO Checker</h3>
+        <p>Kisi bhi URL ka score, Google preview, OG tags aur issues — seconds mein.</p>
+        <div class="score-mini"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="trk"/><circle cx="18" cy="18" r="15.9" class="val"/></svg><b class="mono">92</b></div>
+        <span class="tile-go">Open →</span>
+      </article>
+
+      <article class="tile reveal spot" data-open="invoice">
+        <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg></div>
+        <h3>Invoice PDF</h3>
+        <p>Form bharo, branded PDF invoice download karo. Tax, discount, 6 currencies.</p>
+        <span class="tile-go">Open →</span>
+      </article>
+
+
+      <article class="tile t-wide reveal spot" data-open="short">
+        <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+        <h3>Link Shortener + QR</h3>
+        <p>Lambi links ko chhota karo, custom alias, QR code aur click analytics.</p>
+        <div class="link-demo mono"><span class="ld-long">https://bohat-lambi-link.com/blog/2026/how-to-deploy?utm_source=x</span><span class="ld-arrow">→</span><span class="ld-short">/s/<em data-scramble-loop>k9Xp2</em></span></div>
+        <span class="tile-go">Open →</span>
+      </article>
+      <article class="tile t-full reveal spot" data-open="og">
+        <div class="tile-text">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div>
+          <h3>OG Image Generator</h3>
+          <p>1200×630 social cards, 5 themes. URL seedha <code>og:image</code> mein lagao — yeh preview bhi live API se ban raha hai.</p>
+          <div class="chips mono"><span>gradient</span><span>dark</span><span>light</span><span>ocean</span><span>sunset</span></div>
+          <span class="tile-go">Open →</span>
+        </div>
+        <img class="og-live" loading="lazy" alt="Live OG image preview" src="/api/og?title=Ship%20faster%20with%20Toolbox&amp;subtitle=5%20power%20tools.%20One%20workspace.&amp;site=toolbox.app&amp;theme=gradient" />
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== HOW ===== -->
+  <section class="section" id="how">
+    <div class="section-head reveal">
+      <span class="eyebrow mono">// 02 — HOW IT WORKS</span>
+      <h2><span data-scramble-view>Three steps.</span> <span class="muted">Zero friction.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><span class="step-n mono">01</span><h3>Pick a tool</h3><p>Sidebar se tool chuno — koi account, koi setup nahi.</p></div>
+      <div class="step reveal"><span class="step-n mono">02</span><h3>Paste &amp; run</h3><p>Data daalo, ek click. Zyada tar kaam aapke browser mein hi hota hai.</p></div>
+      <div class="step reveal"><span class="step-n mono">03</span><h3>Ship it</h3><p>Copy, download ya API URL apni site mein lagao. Done.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== APP WORKSPACE ===== -->
+  <section class="workspace-wrap" id="app">
+    <div class="section-head reveal">
+      <span class="eyebrow mono">// 03 — WORKSPACE</span>
+      <h2><span class="glitch glitch-sm" data-text="Your workspace.">Your workspace.</span></h2>
+      <p class="muted">Live tools. Bilkul yahin, isi page par.</p>
+    </div>
+
+    <div class="workspace reveal">
+      <div class="ws-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="ws-url mono"><svg viewBox="0 0 24 24" class="i"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>toolbox.app/<span id="wsPath">dev</span></div>
+        <div class="ws-status mono"><span class="live-dot"></span>live</div>
       </div>
 
-      <div class="card subpanel active" id="sub-json">
-        <textarea id="jsonIn" rows="10" placeholder='{"naam":"Ali","shehar":"Karachi"}'></textarea>
-        <div class="row">
-          <button class="btn" data-act="json-pretty">Format</button>
-          <button class="btn ghost" data-act="json-min">Minify</button>
-          <button class="btn ghost" data-act="json-copy">Copy</button>
-        </div>
-        <p class="msg" id="jsonMsg"></p>
+      <div class="ws-body">
+        <aside class="sidebar">
+          <div class="side-label mono">TOOLS</div>
+          <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="dev"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg><span>Dev Tools</span></button>
+            <button class="tab" data-tab="seo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>SEO Checker</span></button>
+            <button class="tab" data-tab="invoice"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg><span>Invoice</span></button>
+            <button class="tab" data-tab="og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></button>
+            <button class="tab" data-tab="short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></button>
+          </nav>
+          <div class="side-foot">
+            <div class="side-card">
+              <div class="mono tiny">STATUS</div>
+              <div><span class="live-dot"></span> All systems normal</div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="ws-main">
+          <!-- 1. DEV TOOLS -->
+          <section id="dev" class="panel active">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Developer Toolbox</h1>
+              <p class="lead">Roz ke chhote kaam, ek jagah.</p>
+            </div>
+            <div class="subtabs">
+              <button class="sub active" data-sub="json">JSON</button>
+              <button class="sub" data-sub="b64">Base64</button>
+              <button class="sub" data-sub="urlenc">URL Encode</button>
+              <button class="sub" data-sub="jwt">JWT Decode</button>
+              <button class="sub" data-sub="hash">Hash</button>
+              <button class="sub" data-sub="uuid">UUID</button>
+              <button class="sub" data-sub="time">Timestamp</button>
+            </div>
+
+            <div class="card subpanel active" id="sub-json">
+              <textarea id="jsonIn" rows="10" placeholder='{"naam":"Ali","shehar":"Karachi"}'></textarea>
+              <div class="row">
+                <button class="btn" data-act="json-pretty">Format</button>
+                <button class="btn ghost" data-act="json-min">Minify</button>
+                <button class="btn ghost" data-act="json-copy">Copy</button>
+              </div>
+              <p class="msg" id="jsonMsg"></p>
+            </div>
+
+            <div class="card subpanel" id="sub-b64">
+              <textarea id="b64In" rows="6" placeholder="Text ya Base64 yahan likho"></textarea>
+              <div class="row">
+                <button class="btn" data-act="b64-enc">Encode</button>
+                <button class="btn ghost" data-act="b64-dec">Decode</button>
+              </div>
+              <textarea id="b64Out" rows="6" readonly placeholder="Result"></textarea>
+            </div>
+
+            <div class="card subpanel" id="sub-urlenc">
+              <textarea id="urlIn" rows="5" placeholder="https://example.com/?q=hello world"></textarea>
+              <div class="row">
+                <button class="btn" data-act="url-enc">Encode</button>
+                <button class="btn ghost" data-act="url-dec">Decode</button>
+              </div>
+              <textarea id="urlOut" rows="5" readonly placeholder="Result"></textarea>
+            </div>
+
+            <div class="card subpanel" id="sub-jwt">
+              <textarea id="jwtIn" rows="4" placeholder="eyJhbGciOi..."></textarea>
+              <div class="row"><button class="btn" data-act="jwt">Decode</button></div>
+              <div class="grid2">
+                <div><label>Header</label><pre id="jwtHead"></pre></div>
+                <div><label>Payload</label><pre id="jwtBody"></pre></div>
+              </div>
+              <p class="msg" id="jwtMsg"></p>
+              <p class="hint">Token sirf aapke browser mein decode hota hai — server par nahi jata. Signature verify nahi hota.</p>
+            </div>
+
+            <div class="card subpanel" id="sub-hash">
+              <textarea id="hashIn" rows="5" placeholder="Jis text ka hash chahiye"></textarea>
+              <div class="row"><button class="btn" data-act="hash">Generate (MD5, SHA-1, SHA-256, SHA-512)</button></div>
+              <div id="hashOut" class="kv"></div>
+            </div>
+
+            <div class="card subpanel" id="sub-uuid">
+              <div class="row">
+                <label class="inline">Kitne? <input type="number" id="uuidCount" value="5" min="1" max="100" /></label>
+                <button class="btn" data-act="uuid">Generate</button>
+                <button class="btn ghost" data-act="uuid-copy">Copy all</button>
+              </div>
+              <pre id="uuidOut"></pre>
+            </div>
+
+            <div class="card subpanel" id="sub-time">
+              <div class="row">
+                <input id="tsIn" placeholder="Unix timestamp (1733400000) ya date (2026-12-05 16:30)" />
+                <button class="btn" data-act="ts">Convert</button>
+                <button class="btn ghost" data-act="ts-now">Abhi</button>
+              </div>
+              <div id="tsOut" class="kv"></div>
+            </div>
+          </section>
+
+          <!-- 2. SEO CHECKER -->
+          <section id="seo" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>SEO / Meta Checker</h1>
+              <p class="lead">Kisi bhi page ka title, description, OG tags aur common SEO masle check karo.</p>
+            </div>
+            <form class="card row" id="seoForm">
+              <input id="seoUrl" placeholder="example.com" required />
+              <button class="btn" type="submit">Check karo</button>
+            </form>
+            <div id="seoOut"></div>
+          </section>
+
+          <!-- 3. INVOICE -->
+          <section id="invoice" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Invoice PDF Generator</h1>
+              <p class="lead">Form bharo, professional PDF invoice download karo.</p>
+            </div>
+            <form class="card" id="invForm">
+              <div class="grid3">
+                <label>Invoice # <input name="invoiceNo" value="INV-001" /></label>
+                <label>Date <input name="date" type="date" /></label>
+                <label>Due date <input name="dueDate" type="date" /></label>
+              </div>
+              <div class="grid2">
+                <label>From (aap) <textarea name="from" rows="3" placeholder="Aapka naam / company&#10;Email, phone"></textarea></label>
+                <label>Bill to (client) <textarea name="to" rows="3" placeholder="Client ka naam&#10;Address"></textarea></label>
+              </div>
+              <label>Items</label>
+              <div id="items"></div>
+              <button type="button" class="btn ghost small" id="addItem">+ Item add karo</button>
+              <div class="grid3" style="margin-top:16px">
+                <label>Currency
+                  <select name="currency">
+                    <option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option>
+                  </select>
+                </label>
+                <label>Discount (amount) <input name="discount" type="number" step="0.01" value="0" /></label>
+                <label>Tax % <input name="taxPercent" type="number" step="0.01" value="0" /></label>
+              </div>
+              <div class="grid2">
+                <label>Notes / payment details <textarea name="notes" rows="3" placeholder="Bank: ... IBAN: ..."></textarea></label>
+                <label>Color <input name="color" type="color" value="#7c5cff" /></label>
+              </div>
+              <div class="row total-row">
+                <div>Total: <strong id="invTotal">0.00</strong></div>
+                <button class="btn" type="submit">PDF download karo</button>
+              </div>
+              <p class="msg" id="invMsg"></p>
+            </form>
+          </section>
+
+          <!-- 4. OG IMAGE -->
+          <section id="og" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>OG Image Generator</h1>
+              <p class="lead">Blog, LinkedIn aur Twitter ke liye 1200×630 preview image. URL ko seedha apni site ke <code>og:image</code> mein laga sakte ho.</p>
+            </div>
+            <div class="card">
+              <div class="grid2">
+                <label>Title <input id="ogTitle" value="Node.js se Vercel par deploy karna" /></label>
+                <label>Subtitle <input id="ogSub" value="5 minute mein apni pehli API live karo" /></label>
+              </div>
+              <div class="grid2">
+                <label>Site / naam <input id="ogSite" value="mysite.com" /></label>
+                <label>Theme
+                  <select id="ogTheme">
+                    <option value="gradient">Gradient</option><option value="dark">Dark</option><option value="light">Light</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option>
+                  </select>
+                </label>
+              </div>
+              <img id="ogImg" class="ogimg" alt="OG image preview" />
+              <div class="row">
+                <input id="ogUrl" readonly />
+                <button class="btn ghost" data-act="og-copy">URL copy</button>
+                <a class="btn" id="ogDl" download="og-image.png">PNG download</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. SHORT LINK -->
+          <section id="short" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Link Shortener + QR</h1>
+              <p class="lead">Lambi link ko chhota karo, QR code lo, aur clicks dekho.</p>
+            </div>
+            <form class="card" id="shortForm">
+              <div class="row">
+                <input id="longUrl" placeholder="https://bohat-lambi-link.com/..." required />
+              </div>
+              <div class="row">
+                <input id="alias" placeholder="Custom naam (optional) — jaise my-cv" />
+                <button class="btn" type="submit">Chhota karo</button>
+              </div>
+              <p class="msg" id="shortMsg"></p>
+            </form>
+            <div id="shortOut"></div>
+            <form class="card row" id="statsForm">
+              <input id="statsCode" placeholder="Code ya short link daal kar clicks dekho" required />
+              <button class="btn ghost" type="submit">Stats</button>
+            </form>
+            <div id="statsOut"></div>
+          </section>
+        </main>
       </div>
+    </div>
+  </section>
 
-      <div class="card subpanel" id="sub-b64">
-        <textarea id="b64In" rows="6" placeholder="Text ya Base64 yahan likho"></textarea>
-        <div class="row">
-          <button class="btn" data-act="b64-enc">Encode</button>
-          <button class="btn ghost" data-act="b64-dec">Decode</button>
-        </div>
-        <textarea id="b64Out" rows="6" readonly placeholder="Result"></textarea>
+  <!-- ===== PRICING ===== -->
+  <section class="section" id="pricing">
+    <div class="section-head reveal">
+      <span class="eyebrow mono">// 04 — PRICING</span>
+      <h2><span data-scramble-view>Simple pricing.</span> <span class="muted">Actually free.</span></h2>
+    </div>
+    <div class="pricing">
+      <div class="plan reveal spot">
+        <div class="plan-name mono">HOBBY</div>
+        <div class="plan-price">$0<span>/forever</span></div>
+        <p class="muted">Har tool, bina limit ke drama ke.</p>
+        <ul class="checks">
+          <li>All 5 tools</li><li>Unlimited PDF invoices</li><li>OG image API</li><li>Short links + QR</li><li>No signup</li>
+        </ul>
+        <a href="#app" class="btn btn-ghost btn-block"><span>Start free</span></a>
       </div>
-
-      <div class="card subpanel" id="sub-urlenc">
-        <textarea id="urlIn" rows="5" placeholder="https://example.com/?q=hello world"></textarea>
-        <div class="row">
-          <button class="btn" data-act="url-enc">Encode</button>
-          <button class="btn ghost" data-act="url-dec">Decode</button>
-        </div>
-        <textarea id="urlOut" rows="5" readonly placeholder="Result"></textarea>
+      <div class="plan plan-pro reveal spot">
+        <div class="plan-badge mono">MOST POPULAR</div>
+        <div class="plan-name mono">PRO</div>
+        <div class="plan-price">$0<span>/forever</span></div>
+        <p class="muted">Haan, yeh bhi free hai. Seriously.</p>
+        <ul class="checks">
+          <li>Everything in Hobby</li><li>Click analytics</li><li>Custom short-link aliases</li><li>Branded invoice colors</li><li>Public API access</li>
+        </ul>
+        <a href="#app" class="btn btn-glow btn-block"><span>Launch app</span><svg viewBox="0 0 24 24" class="i"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
-
-      <div class="card subpanel" id="sub-jwt">
-        <textarea id="jwtIn" rows="4" placeholder="eyJhbGciOi..."></textarea>
-        <div class="row"><button class="btn" data-act="jwt">Decode</button></div>
-        <div class="grid2">
-          <div><label>Header</label><pre id="jwtHead"></pre></div>
-          <div><label>Payload</label><pre id="jwtBody"></pre></div>
-        </div>
-        <p class="msg" id="jwtMsg"></p>
-        <p class="hint">Token sirf aapke browser mein decode hota hai — server par nahi jata. Signature verify nahi hota.</p>
+      <div class="plan reveal spot">
+        <div class="plan-name mono">SELF-HOST</div>
+        <div class="plan-price">Your<span>/vercel</span></div>
+        <p class="muted">Apne Vercel account par 2 minute mein deploy.</p>
+        <ul class="checks">
+          <li>Full source code</li><li>Your own domain</li><li>Upstash Redis storage</li><li>Serverless functions</li><li>Node.js 18+</li>
+        </ul>
+        <a href="#faq" class="btn btn-ghost btn-block"><span>How to deploy</span></a>
       </div>
+    </div>
+  </section>
 
-      <div class="card subpanel" id="sub-hash">
-        <textarea id="hashIn" rows="5" placeholder="Jis text ka hash chahiye"></textarea>
-        <div class="row"><button class="btn" data-act="hash">Generate (MD5, SHA-1, SHA-256, SHA-512)</button></div>
-        <div id="hashOut" class="kv"></div>
-      </div>
+  <!-- ===== FAQ ===== -->
+  <section class="section" id="faq">
+    <div class="section-head reveal">
+      <span class="eyebrow mono">// 05 — FAQ</span>
+      <h2><span data-scramble-view>Questions?</span> <span class="muted">Answers.</span></h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>Kya yeh sach mein free hai?</summary><p>Haan. Koi signup, koi card, koi trial nahi. Saare tools free hain.</p></details>
+      <details class="reveal"><summary>Mera data kahan jata hai?</summary><p>JSON, Base64, URL encode, JWT, UUID aur timestamp tools poori tarah aapke browser mein chalte hain. Hash, SEO check, invoice aur OG image ke liye request server par jati hai, lekin kuch save nahi hota — sirf short links database mein store hote hain.</p></details>
+      <details class="reveal"><summary>OG image ko apni site mein kaise lagaun?</summary><p>OG Image tool se URL copy karo aur apne page ke <code>&lt;meta property="og:image" content="..."&gt;</code> tag mein daal do.</p></details>
+      <details class="reveal"><summary>Apne Vercel par kaise deploy karun?</summary><p>Repo GitHub par push karo, vercel.com par "Add New → Project" se import karo aur Deploy dabao. Link shortener ke liye Storage tab se Upstash Redis (free) connect kar do.</p></details>
+    </div>
+  </section>
 
-      <div class="card subpanel" id="sub-uuid">
-        <div class="row">
-          <label class="inline">Kitne? <input type="number" id="uuidCount" value="5" min="1" max="100" /></label>
-          <button class="btn" data-act="uuid">Generate</button>
-          <button class="btn ghost" data-act="uuid-copy">Copy all</button>
-        </div>
-        <pre id="uuidOut"></pre>
-      </div>
+  <!-- ===== CTA ===== -->
+  <section class="cta reveal">
+    <div class="cta-inner spot">
+      <h2><span class="glitch" data-text="STOP SWITCHING TABS.">STOP SWITCHING TABS.</span></h2>
+      <p class="muted">Paanch tools. Ek workspace. Zero bakwaas.</p>
+      <a href="#app" class="btn btn-lg btn-glow"><span>Open the workspace</span><svg viewBox="0 0 24 24" class="i"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
 
-      <div class="card subpanel" id="sub-time">
-        <div class="row">
-          <input id="tsIn" placeholder="Unix timestamp (1733400000) ya date (2026-12-05 16:30)" />
-          <button class="btn" data-act="ts">Convert</button>
-          <button class="btn ghost" data-act="ts-now">Abhi</button>
-        </div>
-        <div id="tsOut" class="kv"></div>
-      </div>
-    </section>
+  <footer class="footer">
+    <div class="footer-big" aria-hidden="true">TOOLBOX</div>
+    <div class="footer-row">
+      <span class="mono">© 2026 Toolbox · Node.js + Vercel se bana ⚡</span>
+      <span class="mono"><span class="live-dot"></span> All systems normal</span>
+    </div>
+  </footer>
 
-    <!-- 2. SEO CHECKER -->
-    <section id="seo" class="panel">
-      <h1>Website SEO / Meta Checker</h1>
-      <p class="lead">Kisi bhi page ka title, description, OG tags aur common SEO masle check karo.</p>
-      <form class="card row" id="seoForm">
-        <input id="seoUrl" placeholder="example.com" required />
-        <button class="btn" type="submit">Check karo</button>
-      </form>
-      <div id="seoOut"></div>
-    </section>
-
-    <!-- 3. INVOICE -->
-    <section id="invoice" class="panel">
-      <h1>Invoice PDF Generator</h1>
-      <p class="lead">Form bharo, professional PDF invoice download karo.</p>
-      <form class="card" id="invForm">
-        <div class="grid3">
-          <label>Invoice # <input name="invoiceNo" value="INV-001" /></label>
-          <label>Date <input name="date" type="date" /></label>
-          <label>Due date <input name="dueDate" type="date" /></label>
-        </div>
-        <div class="grid2">
-          <label>From (aap) <textarea name="from" rows="3" placeholder="Aapka naam / company&#10;Email, phone"></textarea></label>
-          <label>Bill to (client) <textarea name="to" rows="3" placeholder="Client ka naam&#10;Address"></textarea></label>
-        </div>
-        <label>Items</label>
-        <div id="items"></div>
-        <button type="button" class="btn ghost small" id="addItem">+ Item add karo</button>
-        <div class="grid3" style="margin-top:16px">
-          <label>Currency
-            <select name="currency">
-              <option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option>
-            </select>
-          </label>
-          <label>Discount (amount) <input name="discount" type="number" step="0.01" value="0" /></label>
-          <label>Tax % <input name="taxPercent" type="number" step="0.01" value="0" /></label>
-        </div>
-        <div class="grid2">
-          <label>Notes / payment details <textarea name="notes" rows="3" placeholder="Bank: ... IBAN: ..."></textarea></label>
-          <label>Color <input name="color" type="color" value="#4f46e5" /></label>
-        </div>
-        <div class="row total-row">
-          <div>Total: <strong id="invTotal">0.00</strong></div>
-          <button class="btn" type="submit">PDF download karo</button>
-        </div>
-        <p class="msg" id="invMsg"></p>
-      </form>
-    </section>
-
-    <!-- 4. OG IMAGE -->
-    <section id="og" class="panel">
-      <h1>OG Image / Social Card Generator</h1>
-      <p class="lead">Blog, LinkedIn aur Twitter ke liye 1200×630 preview image. URL ko seedha apni site ke <code>og:image</code> mein laga sakte ho.</p>
-      <div class="card">
-        <div class="grid2">
-          <label>Title <input id="ogTitle" value="Node.js se Vercel par deploy karna" /></label>
-          <label>Subtitle <input id="ogSub" value="5 minute mein apni pehli API live karo" /></label>
-        </div>
-        <div class="grid2">
-          <label>Site / naam <input id="ogSite" value="mysite.com" /></label>
-          <label>Theme
-            <select id="ogTheme">
-              <option value="gradient">Gradient</option><option value="dark">Dark</option><option value="light">Light</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option>
-            </select>
-          </label>
-        </div>
-        <img id="ogImg" class="ogimg" alt="OG image preview" />
-        <div class="row">
-          <input id="ogUrl" readonly />
-          <button class="btn ghost" data-act="og-copy">URL copy</button>
-          <a class="btn" id="ogDl" download="og-image.png">PNG download</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. SHORT LINK -->
-    <section id="short" class="panel">
-      <h1>Link Shortener + QR Code</h1>
-      <p class="lead">Lambi link ko chhota karo, QR code lo, aur clicks dekho.</p>
-      <form class="card" id="shortForm">
-        <div class="row">
-          <input id="longUrl" placeholder="https://bohat-lambi-link.com/..." required />
-        </div>
-        <div class="row">
-          <input id="alias" placeholder="Custom naam (optional) — jaise my-cv" />
-          <button class="btn" type="submit">Chhota karo</button>
-        </div>
-        <p class="msg" id="shortMsg"></p>
-      </form>
-      <div id="shortOut"></div>
-      <form class="card row" id="statsForm">
-        <input id="statsCode" placeholder="Code ya short link daal kar clicks dekho" required />
-        <button class="btn ghost" type="submit">Stats</button>
-      </form>
-      <div id="statsOut"></div>
-    </section>
-  </main>
-
-  <footer>Node.js + Vercel se bana ⚡</footer>
   <script src="/app.js"></script>
+  <script src="/fx.js"></script>
 </body>
 </html>
