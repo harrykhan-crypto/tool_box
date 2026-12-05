@@ -42,7 +42,8 @@ export default async function handler(req, res) {
     const image = new ImageResponse(root, { width: 1200, height: 630 });
     const png = Buffer.from(await image.arrayBuffer());
     res.setHeader('Content-Type', 'image/png');
-    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    // Browser har baar server se poochhe (max-age=0); Vercel CDN 1 din cache kare aur har deploy par khud saaf ho.
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800');
     res.status(200).send(png);
   } catch (err) {
     console.error('OG image error:', err);
