@@ -19,18 +19,23 @@ const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)));
 
 // ===== Tabs: har tool ka apna URL (/tools/seo, /tools/invoice ...) =====
-const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice PDF', og: 'OG Image', short: 'Short Link' };
+const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice Generator', og: 'OG Image Generator', image: 'Image Compressor', short: 'Link Shortener' };
 const toolFromUrl = () => (location.pathname.match(/^\/tools\/([\w-]+)/) || [])[1] || location.hash.slice(1);
+let firstShow = true;
 function showTab(name) {
   if (!TOOLS[name]) name = 'dev';
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === name));
-  document.title = `${TOOLS[name]} — Toolbox`;
+  if (!firstShow) document.title = `${TOOLS[name]} — Toolbox`;
+  firstShow = false;
+  $$('.tab').forEach((b) => (b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   const crumb = $('#crumbTool'); if (crumb) crumb.textContent = TOOLS[name];
   if (name === 'og') updateOg();
   return name;
 }
-$$('.tab').forEach((b) => b.addEventListener('click', () => {
+$$('.tab').forEach((b) => b.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // naye tab mein kholna ho to browser sambhale
+  e.preventDefault();
   const name = b.dataset.tab;
   if (location.pathname !== '/tools/' + name) history.pushState({ tool: name, depth: (history.state?.depth || 1) + 1 }, '', '/tools/' + name);
   showTab(name);
@@ -184,6 +189,100 @@ function updateOg() {
   $('#ogDl').href = url;
 }
 ['#ogTitle', '#ogSub', '#ogSite', '#ogTheme'].forEach((s) => $(s).addEventListener('input', () => { clearTimeout(ogTimer); ogTimer = setTimeout(updateOg, 400); }));
+
+// ===== 6. Image Compressor (sirf browser mein — koi upload nahi) =====
+const img = { files: [], results: [] };
+const fmtBytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB');
+const EXT = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' };
+function imgAdd(list) {
+  const ok = [...list].filter((f) => /^image\/(jpeg|png|webp|gif|bmp)$/.test(f.type));
+  const skipped = list.length - ok.length;
+  img.files.push(...ok);
+  $('#imgRun').disabled = !img.files.length;
+  $('#imgClear').hidden = !img.files.length;
+  setMsg($('#imgMsg'), `${img.files.length} image${img.files.length === 1 ? '' : 's'} tayyar${skipped ? ` · ${skipped} file skip (sirf JPG, PNG, WebP, GIF, BMP)` : ''}`, !skipped);
+  imgRender();
+}
+function imgRender() {
+  $('#imgList').innerHTML = img.files.map((f, i) => {
+    const r = img.results[i];
+    const saved = r && !r.error ? Math.round((1 - r.blob.size / f.size) * 100) : 0;
+    return `<div class="img-item">
+      <img src="${r?.url || f.preview || (f.preview = URL.createObjectURL(f))}" alt="" />
+      <div class="img-meta">
+        <b title="${esc(f.name)}">${esc(f.name)}</b>
+        <span class="hint">${fmtBytes(f.size)}${r && !r.error ? ` → <b class="${saved > 0 ? 'ok' : ''}">${fmtBytes(r.blob.size)}</b> · ${r.w}×${r.h}` : ''}</span>
+        ${r?.error ? `<span class="msg bad">✗ ${esc(r.error)}</span>` : ''}
+        ${r && !r.error ? (r.kept ? '<span class="hint">Original pehle se chhoti thi, wahi rakhi</span>' : `<span class="saved">−${saved}%</span>`) : ''}
+      </div>
+      ${r && !r.error ? `<a class="btn small" href="${r.url}" download="${esc(r.name)}">Download</a>` : ''}
+    </div>`;
+  }).join('');
+}
+async function imgCompress(file, type, quality, maxW) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = maxW && bmp.width > maxW ? maxW / bmp.width : 1;
+  const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); } // JPEG mein transparency nahi hoti
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Encode nahi ho saki'))), type, quality));
+  return { blob, w, h, resized: scale < 1 };
+}
+$('#imgInput').addEventListener('change', (e) => { imgAdd(e.target.files); e.target.value = ''; });
+const drop = $('#imgDrop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => imgAdd(e.dataTransfer.files));
+document.addEventListener('paste', (e) => {
+  if (!$('#image')?.classList.contains('active')) return;
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) imgAdd(files);
+});
+$('#imgQuality').addEventListener('input', (e) => ($('#imgQOut').textContent = e.target.value + '%'));
+$('#imgRun').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; btn.disabled = true;
+  img.results.forEach((r) => r?.url && URL.revokeObjectURL(r.url));
+  img.results = [];
+  const fmt = $('#imgFormat').value, q = +$('#imgQuality').value / 100, maxW = +$('#imgMaxW').value || 0;
+  let before = 0, after = 0;
+  for (const [i, f] of img.files.entries()) {
+    setMsg($('#imgMsg'), `⏳ ${i + 1}/${img.files.length} compress ho rahi hai...`);
+    const type = fmt === 'auto' ? (EXT[f.type] ? f.type : 'image/png') : fmt;
+    try {
+      const out = await imgCompress(f, type, q, maxW);
+      // Agar size bada ho gaya aur format/size same hai to original hi rakho
+      const kept = out.blob.size >= f.size && type === f.type && !out.resized;
+      const blob = kept ? f : out.blob;
+      const name = f.name.replace(/\.[^.]+$/, '') + (kept ? '' : '-min') + '.' + (kept ? f.name.split('.').pop() : EXT[type]);
+      img.results[i] = { blob, w: out.w, h: out.h, kept, name, url: URL.createObjectURL(blob) };
+      before += f.size; after += blob.size;
+    } catch (err) {
+      img.results[i] = { error: err.message || 'Yeh image nahi khul saki' };
+    }
+    imgRender();
+  }
+  const pct = before ? Math.round((1 - after / before) * 100) : 0;
+  setMsg($('#imgMsg'), before ? `✓ ${fmtBytes(before)} → ${fmtBytes(after)} (${pct}% bachat)` : '✗ Koi image compress nahi ho saki', !!before);
+  $('#imgAll').hidden = !img.results.some((r) => r && !r.error);
+  btn.disabled = false;
+});
+$('#imgAll').addEventListener('click', () => {
+  img.results.forEach((r, i) => r && !r.error && setTimeout(() => {
+    const a = document.createElement('a'); a.href = r.url; a.download = r.name; a.click();
+  }, i * 250));
+});
+$('#imgClear').addEventListener('click', () => {
+  img.files.forEach((f) => f.preview && URL.revokeObjectURL(f.preview));
+  img.results.forEach((r) => r?.url && URL.revokeObjectURL(r.url));
+  img.files = []; img.results = [];
+  $('#imgRun').disabled = true; $('#imgAll').hidden = $('#imgClear').hidden = true;
+  setMsg($('#imgMsg'), ''); imgRender();
+});
 
 // ===== 5. Short Link =====
 $('#shortForm').addEventListener('submit', async (e) => {

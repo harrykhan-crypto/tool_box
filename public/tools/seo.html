@@ -3,13 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tools — Toolbox</title>
-  <meta name="description" content="Dev toolbox, SEO checker, invoice PDF generator, OG image maker and link shortener with QR codes. Free, fast, no signup." />
+  <title>Free SEO Checker — Meta Tags, Open Graph &amp; Google Preview | Toolbox</title>
+  <meta name="description" content="Check any website’s SEO for free: title, meta description, Open Graph and Twitter tags, headings, canonical and a Google search preview with an SEO score." />
+  <link rel="canonical" href="https://toolbox-nine-nu.vercel.app/tools/seo" />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#05060c" />
-  <meta property="og:title" content="Toolbox — 5 power tools. One workspace." />
-  <meta property="og:description" content="Dev tools, SEO checker, invoices, OG images and short links. Free, no signup." />
-  <meta property="og:image" content="/api/og?title=Toolbox&subtitle=5%20power%20tools.%20One%20workspace.&theme=gradient" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolbox" />
+  <meta property="og:url" content="https://toolbox-nine-nu.vercel.app/tools/seo" />
+  <meta property="og:title" content="Free SEO Checker — Meta Tags, Open Graph &amp; Google Preview | Toolbox" />
+  <meta property="og:description" content="Check any website’s SEO for free: title, meta description, Open Graph and Twitter tags, headings, canonical and a Google search preview with an SEO score." />
+  <meta property="og:image" content="https://toolbox-nine-nu.vercel.app/api/og?title=SEO+Checker&amp;subtitle=Meta+tags%2C+OG+tags+aur+Google+preview&amp;site=toolbox-nine-nu.vercel.app&amp;theme=gradient" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free SEO Checker — Meta Tags, Open Graph &amp; Google Preview | Toolbox" />
+  <meta name="twitter:description" content="Check any website’s SEO for free: title, meta description, Open Graph and Twitter tags, headings, canonical and a Google search preview with an SEO score." />
+  <meta name="twitter:image" content="https://toolbox-nine-nu.vercel.app/api/og?title=SEO+Checker&amp;subtitle=Meta+tags%2C+OG+tags+aur+Google+preview&amp;site=toolbox-nine-nu.vercel.app&amp;theme=gradient" />
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"SEO Checker — Toolbox","url":"https://toolbox-nine-nu.vercel.app/tools/seo","description":"Check any website’s SEO for free: title, meta description, Open Graph and Twitter tags, headings, canonical and a Google search preview with an SEO score.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Harry Khan","url":"https://github.com/harrykhan-crypto"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://toolbox-nine-nu.vercel.app/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://toolbox-nine-nu.vercel.app/tools/dev"},{"@type":"ListItem","position":3,"name":"SEO Checker","item":"https://toolbox-nine-nu.vercel.app/tools/seo"}]}]</script>
   <link rel="icon" href="/favicon.svg" />
   <script>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,17 +52,18 @@
   </header>
 
   <main class="app-page">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/dev">Tools</a><span>/</span><b id="crumbTool">Dev Tools</b></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/dev">Tools</a><span>/</span><b id="crumbTool">SEO Checker</b></nav>
     <div class="workspace">
       <div class="ws-body">
         <aside class="sidebar">
           <div class="side-label mono">TOOLS</div>
           <nav class="tabs" role="tablist">
-            <button class="tab active" data-tab="dev"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg><span>Dev Tools</span></button>
-            <button class="tab" data-tab="seo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>SEO Checker</span></button>
-            <button class="tab" data-tab="invoice"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg><span>Invoice</span></button>
-            <button class="tab" data-tab="og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></button>
-            <button class="tab" data-tab="short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></button>
+            <a class="tab" data-tab="dev" href="/tools/dev"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg><span>Dev Tools</span></a>
+            <a class="tab active" data-tab="seo" aria-current="page" href="/tools/seo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>SEO Checker</span></a>
+            <a class="tab" data-tab="invoice" href="/tools/invoice"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg><span>Invoice</span></a>
+            <a class="tab" data-tab="og" href="/tools/og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></a>
+            <a class="tab" data-tab="image" href="/tools/image"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M14 10l6-6M10 14l-6 6"/></svg><span>Image Compressor</span></a>
+            <a class="tab" data-tab="short" href="/tools/short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></a>
           </nav>
           <div class="side-foot">
             <div class="side-card">
@@ -63,7 +75,7 @@
 
         <main class="ws-main">
           <!-- 1. DEV TOOLS -->
-          <section id="dev" class="panel active">
+          <section id="dev" class="panel">
             <div class="panel-head">
               <h1 data-scramble-panel>Developer Toolbox</h1>
               <p class="lead">Roz ke chhote kaam, ek jagah.</p>
@@ -143,7 +155,7 @@
           </section>
 
           <!-- 2. SEO CHECKER -->
-          <section id="seo" class="panel">
+          <section id="seo" class="panel active">
             <div class="panel-head">
               <h1 data-scramble-panel>SEO / Meta Checker</h1>
               <p class="lead">Kisi bhi page ka title, description, OG tags aur common SEO masle check karo.</p>
@@ -221,6 +233,43 @@
                 <a class="btn" id="ogDl" download="og-image.png">PNG download</a>
               </div>
             </div>
+          </section>
+
+          <!-- 6. IMAGE COMPRESSOR -->
+          <section id="image" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Image Compressor</h1>
+              <p class="lead">JPG, PNG aur WebP images ka size kam karo aur resize karo. Sab kuch aapke browser mein hota hai, koi image server par upload nahi hoti.</p>
+            </div>
+            <div class="card">
+              <label class="drop" id="imgDrop">
+                <input type="file" id="imgInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" multiple hidden />
+                <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <b>Images yahan chhoro ya click karke chuno</b>
+                <span class="hint">JPG, PNG, WebP · ek saath kai images · Ctrl+V se paste bhi kar sakte ho</span>
+              </label>
+              <div class="grid3 img-opts">
+                <label>Format
+                  <select id="imgFormat">
+                    <option value="auto">Same as original</option>
+                    <option value="image/jpeg">JPEG</option>
+                    <option value="image/webp" selected>WebP (sabse chhota)</option>
+                    <option value="image/png">PNG (lossless)</option>
+                  </select>
+                </label>
+                <label>Quality <output id="imgQOut">80%</output>
+                  <input type="range" id="imgQuality" min="10" max="100" value="80" />
+                </label>
+                <label>Max width (px) <input type="number" id="imgMaxW" min="16" placeholder="Original size" /></label>
+              </div>
+              <div class="row">
+                <button class="btn" type="button" id="imgRun" disabled>Compress karo</button>
+                <button class="btn ghost" type="button" id="imgAll" hidden>Sab download karo</button>
+                <button class="btn ghost" type="button" id="imgClear" hidden>Saaf karo</button>
+              </div>
+              <p class="msg" id="imgMsg"></p>
+            </div>
+            <div id="imgList" class="img-list"></div>
           </section>
 
           <!-- 5. SHORT LINK -->

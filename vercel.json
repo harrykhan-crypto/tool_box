@@ -10,14 +10,18 @@
     {
       "source": "/s/:code",
       "destination": "/api/go?code=:code"
-    },
+    }
+  ],
+  "redirects": [
     {
       "source": "/tools",
-      "destination": "/app"
+      "destination": "/tools/dev",
+      "permanent": false
     },
     {
-      "source": "/tools/:tool",
-      "destination": "/app"
+      "source": "/app",
+      "destination": "/tools/dev",
+      "permanent": true
     }
   ]
 }
