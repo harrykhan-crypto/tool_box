@@ -19,7 +19,7 @@ const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)));
 
 // ===== Tabs: har tool ka apna URL (/tools/seo, /tools/invoice ...) =====
-const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice Generator', og: 'OG Image Generator', image: 'Image Compressor', password: 'Password Generator', short: 'Link Shortener' };
+const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice Generator', og: 'OG Image Generator', image: 'Image Compressor', pdf: 'PDF Tools', password: 'Password Generator', short: 'Link Shortener' };
 const toolFromUrl = () => (location.pathname.match(/^\/tools\/([\w-]+)/) || [])[1] || location.hash.slice(1);
 let firstShow = true;
 function showTab(name) {

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free PDF Tools — Merge, Split, Compress PDF &amp; JPG to PDF (No Upload) | Toolbox</title>
+  <meta name="description" content="Merge PDF files, split or extract pages, rotate, reorder and delete pages, compress PDFs and convert JPG/PNG images to PDF — free, no signup, no watermark. Runs in your browser, so your files are never uploaded." />
+  <link rel="canonical" href="https://toolbox-nine-nu.vercel.app/tools/pdf" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#05060c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolbox" />
+  <meta property="og:url" content="https://toolbox-nine-nu.vercel.app/tools/pdf" />
+  <meta property="og:title" content="Free PDF Tools — Merge, Split, Compress PDF &amp; JPG to PDF (No Upload) | Toolbox" />
+  <meta property="og:description" content="Merge PDF files, split or extract pages, rotate, reorder and delete pages, compress PDFs and convert JPG/PNG images to PDF — free, no signup, no watermark. Runs in your browser, so your files are never uploaded." />
+  <meta property="og:image" content="https://toolbox-nine-nu.vercel.app/api/og?title=PDF+Tools&amp;subtitle=Merge+%C2%B7+Split+%C2%B7+Compress+%C2%B7+JPG+%E2%86%92+PDF+%E2%80%94+no+upload&amp;site=toolbox-nine-nu.vercel.app&amp;theme=gradient" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free PDF Tools — Merge, Split, Compress PDF &amp; JPG to PDF (No Upload) | Toolbox" />
+  <meta name="twitter:description" content="Merge PDF files, split or extract pages, rotate, reorder and delete pages, compress PDFs and convert JPG/PNG images to PDF — free, no signup, no watermark. Runs in your browser, so your files are never uploaded." />
+  <meta name="twitter:image" content="https://toolbox-nine-nu.vercel.app/api/og?title=PDF+Tools&amp;subtitle=Merge+%C2%B7+Split+%C2%B7+Compress+%C2%B7+JPG+%E2%86%92+PDF+%E2%80%94+no+upload&amp;site=toolbox-nine-nu.vercel.app&amp;theme=gradient" />
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"PDF Tools — Toolbox","url":"https://toolbox-nine-nu.vercel.app/tools/pdf","description":"Merge PDF files, split or extract pages, rotate, reorder and delete pages, compress PDFs and convert JPG/PNG images to PDF — free, no signup, no watermark. Runs in your browser, so your files are never uploaded.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Harry Khan","url":"https://github.com/harrykhan-crypto"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://toolbox-nine-nu.vercel.app/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://toolbox-nine-nu.vercel.app/tools/dev"},{"@type":"ListItem","position":3,"name":"PDF Tools","item":"https://toolbox-nine-nu.vercel.app/tools/pdf"}]}]</script>
+  <link rel="icon" href="/favicon.svg" />
+  <script>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body class="app-body">
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="noise"></div>
+  </div>
+
+  <header class="nav app-nav">
+    <div class="nav-left">
+      <a href="/" class="back-btn" id="backBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Back</span></a>
+      <a href="/" class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+        <span class="brand-text" data-scramble>TOOLBOX</span>
+      </a>
+    </div>
+    <div class="nav-right">
+      <button class="theme-toggle" type="button" aria-label="Switch light / dark mode" title="Light / dark mode">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/dev">Tools</a><span>/</span><b id="crumbTool">PDF Tools</b></nav>
+    <div class="workspace">
+      <div class="ws-body">
+        <aside class="sidebar">
+          <div class="side-label mono">TOOLS</div>
+          <nav class="tabs" role="tablist">
+            <a class="tab" data-tab="dev" href="/tools/dev"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg><span>Dev Tools</span></a>
+            <a class="tab" data-tab="seo" href="/tools/seo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>SEO Checker</span></a>
+            <a class="tab" data-tab="invoice" href="/tools/invoice"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg><span>Invoice</span></a>
+            <a class="tab" data-tab="og" href="/tools/og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></a>
+            <a class="tab" data-tab="image" href="/tools/image"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M14 10l6-6M10 14l-6 6"/></svg><span>Image Compressor</span></a>
+            <a class="tab active" data-tab="pdf" aria-current="page" href="/tools/pdf"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg><span>PDF Tools</span></a>
+            <a class="tab" data-tab="password" href="/tools/password"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg><span>Password</span></a>
+            <a class="tab" data-tab="short" href="/tools/short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></a>
+          </nav>
+          <div class="side-foot">
+            <div class="side-card">
+              <div class="mono tiny">STATUS</div>
+              <div><span class="live-dot"></span> All systems normal</div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="ws-main">
+          <!-- 1. DEV TOOLS -->
+          <section id="dev" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Developer Toolbox</h1>
+              <p class="lead">Everyday dev chores, in one place.</p>
+            </div>
+            <div class="subtabs">
+              <button class="sub active" data-sub="json">JSON</button>
+              <button class="sub" data-sub="b64">Base64</button>
+              <button class="sub" data-sub="urlenc">URL Encode</button>
+              <button class="sub" data-sub="jwt">JWT Decode</button>
+              <button class="sub" data-sub="hash">Hash</button>
+              <button class="sub" data-sub="uuid">UUID</button>
+              <button class="sub" data-sub="time">Timestamp</button>
+            </div>
+
+            <div class="card subpanel active" id="sub-json">
+              <textarea id="jsonIn" rows="10" placeholder='{"name":"Ali","city":"Karachi"}'></textarea>
+              <div class="row">
+                <button class="btn" data-act="json-pretty">Format</button>
+                <button class="btn ghost" data-act="json-min">Minify</button>
+                <button class="btn ghost" data-act="json-copy">Copy</button>
+              </div>
+              <p class="msg" id="jsonMsg"></p>
+            </div>
+
+            <div class="card subpanel" id="sub-b64">
+              <textarea id="b64In" rows="6" placeholder="Type text or Base64 here"></textarea>
+              <div class="row">
+                <button class="btn" data-act="b64-enc">Encode</button>
+                <button class="btn ghost" data-act="b64-dec">Decode</button>
+              </div>
+              <textarea id="b64Out" rows="6" readonly placeholder="Result"></textarea>
+            </div>
+
+            <div class="card subpanel" id="sub-urlenc">
+              <textarea id="urlIn" rows="5" placeholder="https://example.com/?q=hello world"></textarea>
+              <div class="row">
+                <button class="btn" data-act="url-enc">Encode</button>
+                <button class="btn ghost" data-act="url-dec">Decode</button>
+              </div>
+              <textarea id="urlOut" rows="5" readonly placeholder="Result"></textarea>
+            </div>
+
+            <div class="card subpanel" id="sub-jwt">
+              <textarea id="jwtIn" rows="4" placeholder="eyJhbGciOi..."></textarea>
+              <div class="row"><button class="btn" data-act="jwt">Decode</button></div>
+              <div class="grid2">
+                <div><label>Header</label><pre id="jwtHead"></pre></div>
+                <div><label>Payload</label><pre id="jwtBody"></pre></div>
+              </div>
+              <p class="msg" id="jwtMsg"></p>
+              <p class="hint">The token is decoded only in your browser — it never goes to the server. The signature is not verified.</p>
+            </div>
+
+            <div class="card subpanel" id="sub-hash">
+              <textarea id="hashIn" rows="5" placeholder="Text to hash"></textarea>
+              <div class="row"><button class="btn" data-act="hash">Generate (MD5, SHA-1, SHA-256, SHA-512)</button></div>
+              <div id="hashOut" class="kv"></div>
+            </div>
+
+            <div class="card subpanel" id="sub-uuid">
+              <div class="row">
+                <label class="inline">How many? <input type="number" id="uuidCount" value="5" min="1" max="100" /></label>
+                <button class="btn" data-act="uuid">Generate</button>
+                <button class="btn ghost" data-act="uuid-copy">Copy all</button>
+              </div>
+              <pre id="uuidOut"></pre>
+            </div>
+
+            <div class="card subpanel" id="sub-time">
+              <div class="row">
+                <input id="tsIn" placeholder="Unix timestamp (1733400000) ya date (2026-12-05 16:30)" />
+                <button class="btn" data-act="ts">Convert</button>
+                <button class="btn ghost" data-act="ts-now">Now</button>
+              </div>
+              <div id="tsOut" class="kv"></div>
+            </div>
+          </section>
+
+          <!-- 2. SEO CHECKER -->
+          <section id="seo" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>SEO / Meta Checker</h1>
+              <p class="lead">Check any page’s title, description, OG tags and common SEO issues.</p>
+            </div>
+            <form class="card row" id="seoForm">
+              <input id="seoUrl" placeholder="example.com" required />
+              <button class="btn" type="submit">Check</button>
+            </form>
+            <div id="seoOut"></div>
+          </section>
+
+          <!-- 3. INVOICE -->
+          <section id="invoice" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Invoice PDF Generator</h1>
+              <p class="lead">Fill the form and download a professional PDF invoice.</p>
+            </div>
+            <form class="card" id="invForm">
+              <div class="grid3">
+                <label>Invoice # <input name="invoiceNo" value="INV-001" /></label>
+                <label>Date <input name="date" type="date" /></label>
+                <label>Due date <input name="dueDate" type="date" /></label>
+              </div>
+              <div class="grid2">
+                <label>From (you) <textarea name="from" rows="3" placeholder="Your name / company&#10;Email, phone"></textarea></label>
+                <label>Bill to (client) <textarea name="to" rows="3" placeholder="Client name&#10;Address"></textarea></label>
+              </div>
+              <label>Items</label>
+              <div id="items"></div>
+              <button type="button" class="btn ghost small" id="addItem">+ Add item</button>
+              <div class="grid3" style="margin-top:16px">
+                <label>Currency
+                  <select name="currency">
+                    <option>PKR</option><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>SAR</option>
+                  </select>
+                </label>
+                <label>Discount (amount) <input name="discount" type="number" step="0.01" value="0" /></label>
+                <label>Tax % <input name="taxPercent" type="number" step="0.01" value="0" /></label>
+              </div>
+              <div class="grid2">
+                <label>Notes / payment details <textarea name="notes" rows="3" placeholder="Bank: ... IBAN: ..."></textarea></label>
+                <label>Color <input name="color" type="color" value="#7c5cff" /></label>
+              </div>
+              <div class="row total-row">
+                <div>Total: <strong id="invTotal">0.00</strong></div>
+                <button class="btn" type="submit">Download PDF</button>
+              </div>
+              <p class="msg" id="invMsg"></p>
+            </form>
+          </section>
+
+          <!-- 4. OG IMAGE -->
+          <section id="og" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>OG Image Generator</h1>
+              <p class="lead">1200×630 preview images for blogs, LinkedIn and Twitter. Put the URL straight into your site’s <code>og:image</code> tag.</p>
+            </div>
+            <div class="card">
+              <div class="grid2">
+                <label>Title <input id="ogTitle" value="Deploying Node.js to Vercel" /></label>
+                <label>Subtitle <input id="ogSub" value="Ship your first API in 5 minutes" /></label>
+              </div>
+              <div class="grid2">
+                <label>Site / name <input id="ogSite" value="mysite.com" /></label>
+                <label>Theme
+                  <select id="ogTheme">
+                    <option value="gradient">Gradient</option><option value="dark">Dark</option><option value="light">Light</option><option value="ocean">Ocean</option><option value="sunset">Sunset</option>
+                  </select>
+                </label>
+              </div>
+              <img id="ogImg" class="ogimg" alt="OG image preview" />
+              <div class="row">
+                <input id="ogUrl" readonly />
+                <button class="btn ghost" data-act="og-copy">URL copy</button>
+                <a class="btn" id="ogDl" download="og-image.png">PNG download</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. IMAGE COMPRESSOR -->
+          <section id="image" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Image Compressor</h1>
+              <p class="lead">Shrink and resize JPG, PNG and WebP images. Everything happens in your browser — no image is ever uploaded to a server.</p>
+            </div>
+            <div class="card">
+              <label class="drop" id="imgDrop">
+                <input type="file" id="imgInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" multiple hidden />
+                <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <b>Drop images here or click to choose</b>
+                <span class="hint">JPG, PNG, WebP · multiple images at once · you can also paste with Ctrl+V</span>
+              </label>
+              <div class="grid3 img-opts">
+                <label>Format
+                  <select id="imgFormat">
+                    <option value="auto">Same as original</option>
+                    <option value="image/jpeg">JPEG</option>
+                    <option value="image/webp" selected>WebP (smallest)</option>
+                    <option value="image/png">PNG (lossless)</option>
+                  </select>
+                </label>
+                <label>Quality <output id="imgQOut">80%</output>
+                  <input type="range" id="imgQuality" min="10" max="100" value="80" />
+                </label>
+                <label>Max width (px) <input type="number" id="imgMaxW" min="16" placeholder="Original size" /></label>
+              </div>
+              <div class="row">
+                <button class="btn" type="button" id="imgRun" disabled>Compress</button>
+                <button class="btn ghost" type="button" id="imgAll" hidden>Download all</button>
+                <button class="btn ghost" type="button" id="imgClear" hidden>Clear</button>
+              </div>
+              <p class="msg" id="imgMsg"></p>
+            </div>
+            <div id="imgList" class="img-list"></div>
+          </section>
+
+          <!-- 5. PASSWORD GENERATOR -->
+          <section id="password" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Password Generator</h1>
+              <p class="lead">Strong passwords, passphrases and PINs from your browser’s cryptographic random generator. Nothing is stored or sent anywhere.</p>
+              <div class="pw-badges mono"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser</span><span><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>crypto.getRandomValues</span><span><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>Zero tracking</span></div>
+            </div>
+
+            <div class="subtabs pw-modes" role="tablist" aria-label="Generator type">
+              <button class="sub active" data-pw-mode="password" type="button">Password</button>
+              <button class="sub" data-pw-mode="passphrase" type="button">Passphrase</button>
+              <button class="sub" data-pw-mode="pronounceable" type="button">Pronounceable</button>
+              <button class="sub" data-pw-mode="pin" type="button">PIN</button>
+              <button class="sub" data-pw-mode="check" type="button">Check strength</button>
+            </div>
+
+            <div class="pw-presets" id="pwPresets">
+              <span class="hint">Quick presets</span>
+              <button type="button" class="pw-chip" data-preset="strong">16 chars, all types</button>
+              <button type="button" class="pw-chip" data-preset="alnum">Letters + digits only</button>
+              <button type="button" class="pw-chip" data-preset="clear">No look-alike characters</button>
+              <button type="button" class="pw-chip" data-preset="apikey">32-char API key</button>
+              <button type="button" class="pw-chip" data-preset="wifi">Wi-Fi friendly</button>
+              <button type="button" class="pw-chip" data-preset="phrase">6-word passphrase</button>
+              <button type="button" class="pw-chip" data-preset="pin6">6-digit PIN</button>
+            </div>
+
+            <div class="pw-grid">
+              <!-- OPTIONS -->
+              <div class="card pw-opts">
+                <div class="pw-card-head"><b>Options</b><span class="hint mono" id="pwOptSummary"></span></div>
+
+                <div class="pw-mode-opts" data-for="password">
+                  <div class="pw-len">
+                    <label for="pwLen">Length</label>
+                    <input type="number" id="pwLenNum" min="4" max="128" value="16" aria-label="Length" />
+                  </div>
+                  <input type="range" id="pwLen" min="4" max="128" value="16" />
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="pwLower" checked /><i></i>Lowercase <code>a-z</code></label>
+                    <label class="switch"><input type="checkbox" id="pwUpper" checked /><i></i>Uppercase <code>A-Z</code></label>
+                    <label class="switch"><input type="checkbox" id="pwDigits" checked /><i></i>Numbers <code>0-9</code></label>
+                    <label class="switch"><input type="checkbox" id="pwSymbols" checked /><i></i>Symbols <code>!@#$</code></label>
+                  </div>
+                  <details class="pw-adv" open>
+                    <summary>Advanced</summary>
+                    <label class="switch"><input type="checkbox" id="pwEach" checked /><i></i>At least one of each selected type</label>
+                    <label class="switch"><input type="checkbox" id="pwAmbig" /><i></i>Exclude look-alikes <code>0 O o 1 l I | ` ' "</code></label>
+                    <label class="switch"><input type="checkbox" id="pwNoRepeat" /><i></i>No repeated characters</label>
+                    <label class="switch"><input type="checkbox" id="pwStartLetter" /><i></i>Start with a letter</label>
+                    <div class="grid2">
+                      <label>Symbol set <input id="pwSymSet" class="mono" value="!@#$%^&amp;*()-_=+[]{};:,.?/~" spellcheck="false" /></label>
+                      <label>Exclude these <input id="pwExclude" class="mono" placeholder="e.g. {}[]" spellcheck="false" /></label>
+                    </div>
+                  </details>
+                </div>
+
+                <div class="pw-mode-opts" data-for="passphrase" hidden>
+                  <div class="pw-len">
+                    <label for="ppWords">Words</label>
+                    <input type="number" id="ppWordsNum" min="3" max="12" value="5" aria-label="Words" />
+                  </div>
+                  <input type="range" id="ppWords" min="3" max="12" value="5" />
+                  <div class="grid2">
+                    <label>Separator
+                      <select id="ppSep">
+                        <option value="-" selected>Hyphen  -</option>
+                        <option value=".">Dot  .</option>
+                        <option value="_">Underscore  _</option>
+                        <option value=" ">Space</option>
+                        <option value="">None</option>
+                        <option value="random">Random digit / symbol</option>
+                      </select>
+                    </label>
+                    <label>Capitalize
+                      <select id="ppCase">
+                        <option value="lower">lowercase</option>
+                        <option value="title" selected>Title Case</option>
+                        <option value="upper">UPPERCASE</option>
+                        <option value="random">rAndOm per word</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="ppNum" checked /><i></i>Add a number</label>
+                    <label class="switch"><input type="checkbox" id="ppSym" /><i></i>Add a symbol</label>
+                  </div>
+                  <p class="hint">Words come from the 2,048-word BIP39 English list — about 11 bits each. Easy to type, hard to guess.</p>
+                </div>
+
+                <div class="pw-mode-opts" data-for="pronounceable" hidden>
+                  <div class="pw-len">
+                    <label for="prLen">Length</label>
+                    <input type="number" id="prLenNum" min="6" max="40" value="12" aria-label="Length" />
+                  </div>
+                  <input type="range" id="prLen" min="6" max="40" value="12" />
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="prCap" checked /><i></i>Capitalize first letter</label>
+                    <label class="switch"><input type="checkbox" id="prDigits" checked /><i></i>Add 2 digits</label>
+                    <label class="switch"><input type="checkbox" id="prSym" /><i></i>Add a symbol</label>
+                  </div>
+                  <p class="hint">Alternating consonant–vowel syllables, so you can say it out loud. Lower entropy per character — make it longer.</p>
+                </div>
+
+                <div class="pw-mode-opts" data-for="pin" hidden>
+                  <div class="pw-len">
+                    <label for="pinLen">Digits</label>
+                    <input type="number" id="pinLenNum" min="4" max="12" value="6" aria-label="Digits" />
+                  </div>
+                  <input type="range" id="pinLen" min="4" max="12" value="6" />
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="pinObvious" checked /><i></i>Avoid obvious PINs <code>1111 1234 4321</code></label>
+                  </div>
+                </div>
+
+                <div class="pw-mode-opts" data-for="check" hidden>
+                  <label for="pwCheckIn">Your password</label>
+                  <div class="pw-check-in">
+                    <input type="password" id="pwCheckIn" class="mono" placeholder="Type or paste a password to test" autocomplete="off" spellcheck="false" />
+                    <button type="button" class="btn icon small" id="pwCheckEye" aria-label="Show password">Show</button>
+                  </div>
+                  <p class="hint">Checked only on this page — it never leaves your browser. Looks for common passwords, dictionary words, repeats, sequences and keyboard patterns.</p>
+                  <ul class="pw-tips" id="pwTips"></ul>
+                </div>
+
+                <div class="pw-foot" data-gen-only>
+                  <label class="switch"><input type="checkbox" id="pwClipClear" /><i></i>Clear clipboard 30s after copy</label>
+                  <span class="hint mono">Keys: <kbd>R</kbd> regenerate · <kbd>C</kbd> copy</span>
+                </div>
+              </div>
+
+              <!-- OUTPUT -->
+              <div class="pw-side">
+                <div class="card pw-out">
+                  <div class="pw-card-head">
+                    <b id="pwOutTitle">Generated</b><span class="hint mono" id="pwOutLen"></span>
+                    <div class="pw-actions">
+                      <button type="button" class="btn icon small" id="pwRegen" data-gen-only title="Regenerate (R)"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></button>
+                      <button type="button" class="btn icon small" id="pwHide" data-gen-only title="Hide / show"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button type="button" class="btn small" id="pwCopy" data-gen-only>Copy</button>
+                    </div>
+                  </div>
+                  <div class="pw-display mono" id="pwDisplay" aria-live="polite"></div>
+                  <div class="pw-meter" id="pwMeter"><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="pw-strength"><b id="pwLabel">—</b><span class="mono" id="pwBits"></span></div>
+                  <div class="pw-stats mono">
+                    <div><span>Fast offline attack</span><b id="pwCrackOff">—</b></div>
+                    <div><span>Online, rate-limited</span><b id="pwCrackOn">—</b></div>
+                    <div><span>Possible results</span><b id="pwSpace">—</b></div>
+                  </div>
+                  <p class="hint" id="pwNote"></p>
+                </div>
+
+                <div class="card pw-bulk" data-gen-only>
+                  <div class="pw-card-head"><b>Bulk</b><span class="hint mono">same options</span></div>
+                  <div class="row">
+                    <label class="inline">How many? <input type="number" id="pwBulkN" min="2" max="200" value="10" /></label>
+                    <button type="button" class="btn small" id="pwBulkGo">Generate list</button>
+                    <button type="button" class="btn ghost small" id="pwBulkCopy" hidden>Copy all</button>
+                    <button type="button" class="btn ghost small" id="pwBulkDl" hidden>Download .txt</button>
+                  </div>
+                  <ol class="pw-list mono" id="pwBulkList"></ol>
+                </div>
+
+                <div class="card pw-hist" data-gen-only>
+                  <div class="pw-card-head"><b>History</b><span class="hint mono">this tab only · click to copy</span><button type="button" class="btn icon small" id="pwHistClear">Clear</button></div>
+                  <ol class="pw-list mono" id="pwHist"><li class="hint">Nothing yet.</li></ol>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. PDF TOOLS -->
+          <section id="pdf" class="panel active">
+            <div class="panel-head">
+              <h1 data-scramble-panel>PDF Tools</h1>
+              <p class="lead">Merge, split, organize, compress and turn images into PDFs — right in your browser. Your files are never uploaded anywhere.</p>
+              <div class="pw-badges mono"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Files never leave your device</span><span><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>No watermark · no sign-up</span><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>No size limits</span></div>
+            </div>
+
+            <div class="subtabs pdf-modes" role="tablist" aria-label="PDF tool">
+              <button class="sub active" type="button" data-pdf-mode="merge">Merge</button>
+              <button class="sub" type="button" data-pdf-mode="images">Images → PDF</button>
+              <button class="sub" type="button" data-pdf-mode="organize">Organize pages</button>
+              <button class="sub" type="button" data-pdf-mode="split">Split / Extract</button>
+              <button class="sub" type="button" data-pdf-mode="compress">Compress</button>
+            </div>
+
+            <div class="card pdf-card">
+              <p class="pdf-intro" id="pdfIntro"></p>
+              <label class="drop" id="pdfDrop">
+                <input type="file" id="pdfInput" hidden multiple />
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+                <b id="pdfDropTitle">Drop PDF files here or click to choose</b>
+                <span class="hint" id="pdfDropHint"></span>
+              </label>
+
+              <div class="pdf-mode-opts grid3" data-for="images" hidden>
+                <label>Page size
+                  <select id="imgPdfSize">
+                    <option value="a4" selected>A4 (210 × 297 mm)</option>
+                    <option value="letter">US Letter</option>
+                    <option value="fit">Same as image</option>
+                  </select>
+                </label>
+                <label>Orientation
+                  <select id="imgPdfOrient">
+                    <option value="auto" selected>Auto (match image)</option>
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select>
+                </label>
+                <label>Margin
+                  <select id="imgPdfMargin">
+                    <option value="0">None</option>
+                    <option value="18" selected>Small</option>
+                    <option value="40">Large</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="pdf-mode-opts" data-for="split" hidden>
+                <div class="grid2">
+                  <label>How to split
+                    <select id="splitMethod">
+                      <option value="extract" selected>Extract selected pages into one PDF</option>
+                      <option value="each">Every page as its own PDF</option>
+                      <option value="ranges">Custom ranges (one PDF per range)</option>
+                      <option value="every">Every N pages</option>
+                    </select>
+                  </label>
+                  <label id="splitRangesWrap">Pages / ranges <input id="splitRanges" class="mono" placeholder="e.g. 1-3, 5, 8-" spellcheck="false" /></label>
+                  <label id="splitEveryWrap" hidden>Pages per file <input type="number" id="splitEvery" min="1" value="2" /></label>
+                </div>
+                <p class="hint" id="splitHint">Click pages to select them (Shift-click selects a range), or type pages above.</p>
+              </div>
+
+              <div class="pdf-mode-opts" data-for="compress" hidden>
+                <div class="pdf-levels" role="radiogroup" aria-label="Compression level">
+                  <label class="pdf-level"><input type="radio" name="pdfLevel" value="lossless" /><span><b>Lossless</b><small>Cleans up the file structure. Text stays selectable. Smaller savings.</small></span></label>
+                  <label class="pdf-level"><input type="radio" name="pdfLevel" value="recommended" checked /><span><b>Recommended</b><small>150 DPI, good quality. Best for scans and photo-heavy PDFs.</small></span></label>
+                  <label class="pdf-level"><input type="radio" name="pdfLevel" value="strong" /><span><b>Strong</b><small>100 DPI, smallest file. Fine for screens and sharing.</small></span></label>
+                </div>
+                <label class="switch"><input type="checkbox" id="pdfGray" /><i></i>Convert to grayscale (even smaller)</label>
+                <p class="hint">Recommended and Strong turn each page into an image, so text can't be selected or searched afterwards. If the result isn't smaller, you get your original back.</p>
+              </div>
+
+              <div class="pdf-toolbar" id="pdfToolbar" hidden></div>
+              <div class="pdf-items" id="pdfItems"></div>
+
+              <div class="row pdf-actions">
+                <button class="btn" type="button" id="pdfRun" disabled>Merge PDFs</button>
+                <button class="btn ghost" type="button" id="pdfAdd" hidden>+ Add more</button>
+                <button class="btn ghost" type="button" id="pdfClear" hidden>Start over</button>
+                <span class="hint mono" id="pdfSummary"></span>
+              </div>
+              <div class="pdf-progress" id="pdfProgress" hidden><i></i></div>
+              <p class="msg" id="pdfMsg"></p>
+            </div>
+            <div id="pdfResult"></div>
+          </section>
+
+          <!-- 7. SHORT LINK -->
+          <section id="short" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Link Shortener + QR</h1>
+              <p class="lead">Shorten a long link, get a QR code and track clicks.</p>
+            </div>
+            <form class="card" id="shortForm">
+              <div class="row">
+                <input id="longUrl" placeholder="https://a-very-long-link.com/..." required />
+              </div>
+              <div class="row">
+                <input id="alias" placeholder="Custom name (optional) — e.g. my-cv" />
+                <button class="btn" type="submit">Shorten</button>
+              </div>
+              <p class="msg" id="shortMsg"></p>
+            </form>
+            <div id="shortOut"></div>
+            <form class="card row" id="statsForm">
+              <input id="statsCode" placeholder="Enter a code or short link to see clicks" required />
+              <button class="btn ghost" type="submit">Stats</button>
+            </form>
+            <div id="statsOut"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">© 2026 Toolbox · Built with Node.js + Vercel ⚡ · <a href="/#creator">Harry Khan</a></footer>
+
+  <script src="/app.js"></script>
+  <script src="/fx.js"></script>
+  <script type="module" src="/pdf-tools.js"></script>
+</body>
+</html>
