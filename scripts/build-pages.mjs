@@ -138,9 +138,11 @@ export async function build() {
       .join('\n')}\n</urlset>\n`);
   await fs.writeFile(path.join(root, 'public/robots.txt'),
     `User-agent: *\nAllow: /\nAllow: /api/og\nDisallow: /api/\nDisallow: /s/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  const { notFoundPage } = await import('../lib/notfound.js');
+  await fs.writeFile(path.join(root, 'public/404.html'), notFoundPage());
   return TOOLS.length;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  build().then((n) => console.log(`✓ ${n} tool pages + sitemap.xml + robots.txt generated`)).catch((e) => { console.error(e); process.exit(1); });
+  build().then((n) => console.log(`✓ ${n} tool pages + sitemap.xml + robots.txt + 404.html generated`)).catch((e) => { console.error(e); process.exit(1); });
 }
