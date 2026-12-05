@@ -102,6 +102,10 @@ actions.uuid();
 $('#seoForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const out = $('#seoOut'), btn = e.submitter;
+  const raw = $('#seoUrl').value.trim();
+  let hostOk = false;
+  try { hostOk = /\.[a-z][a-z0-9-]{1,62}$/i.test(new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw).hostname); } catch {}
+  if (!hostOk) { out.innerHTML = '<div class="card msg bad">✗ Please enter a website address, e.g. example.com or https://example.com/page</div>'; return; }
   btn.disabled = true; out.innerHTML = '<div class="card">⏳ Checking...</div>';
   try {
     const d = await api('/api/meta?url=' + encodeURIComponent($('#seoUrl').value));

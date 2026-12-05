@@ -15,6 +15,11 @@ export default async function handler(req, res) {
   try { parsed = new URL(target); } catch {
     return res.status(400).json({ error: 'Invalid URL' });
   }
+  // Must be a real domain name with a letter TLD (e.g. example.com). This also rejects bare numbers
+  // like "1211313", which browsers/Node silently turn into an IP address (0.18.123.217).
+  if (!/^https?:$/.test(parsed.protocol) || !/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z][a-z0-9-]{1,62}$/i.test(parsed.hostname) || /^xn--$/i.test(parsed.hostname)) {
+    return res.status(400).json({ error: 'Please enter a website address, e.g. example.com or https://example.com/page' });
+  }
   if (PRIVATE_HOST.test(parsed.hostname)) {
     return res.status(400).json({ error: 'Private / local addresses cannot be checked' });
   }
@@ -33,7 +38,11 @@ export default async function handler(req, res) {
     html = (await response.text()).slice(0, 3_000_000);
   } catch (err) {
     return res.status(502).json({
-      error: err.name === 'TimeoutError' ? 'The site did not respond within 9 seconds' : `Could not reach the site: ${err.message}`,
+      error: err.name === 'TimeoutError' ? 'The site did not respond within 9 seconds. It may be down or very slow — try again later.'
+        : /ENOTFOUND|EAI_AGAIN/.test(err.cause?.code || '') ? `“${parsed.hostname}” doesn’t seem to exist. Check the spelling of the address.`
+        : /CERT|SSL|TLS/i.test(String(err.cause?.code || err.cause?.message || '')) ? 'This site has a broken security certificate (HTTPS), so it couldn’t be checked.'
+        : /ECONNREFUSED|ECONNRESET/.test(err.cause?.code || '') ? 'The site refused the connection. It may be down — try again later.'
+        : `Could not reach the site (${err.cause?.code || err.message}).`,
     });
   }
   const timeMs = Date.now() - started;
