@@ -1,8 +1,8 @@
-// Tool 4 — OG Image / Social Card Generator (Edge function)
+// Tool 4 — OG Image / Social Card Generator (Node.js function)
 // Use: /api/og?title=Hello&subtitle=World&theme=gradient
 import { ImageResponse } from '@vercel/og';
 
-export const config = { runtime: 'edge' };
+// Node runtime: Edge par @vercel/og ka stream fail hone par khaali 200 response aata tha.
 
 const THEMES = {
   gradient: { bg: 'linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%)', fg: '#ffffff', sub: 'rgba(255,255,255,0.85)' },
@@ -14,8 +14,8 @@ const THEMES = {
 
 const h = (type, style, children) => ({ type, props: { style, children } });
 
-export default function handler(request) {
-  const { searchParams } = new URL(request.url);
+export default async function handler(req, res) {
+  const searchParams = new URL(req.url, 'http://localhost').searchParams;
   const title = (searchParams.get('title') || 'Apna title yahan likho').slice(0, 120);
   const subtitle = (searchParams.get('subtitle') || '').slice(0, 200);
   const site = (searchParams.get('site') || '').slice(0, 60);
@@ -38,9 +38,14 @@ export default function handler(request) {
     ]),
   ]);
 
-  return new ImageResponse(root, {
-    width: 1200,
-    height: 630,
-    headers: { 'Cache-Control': 'public, max-age=86400, immutable' },
-  });
+  try {
+    const image = new ImageResponse(root, { width: 1200, height: 630 });
+    const png = Buffer.from(await image.arrayBuffer());
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    res.status(200).send(png);
+  } catch (err) {
+    console.error('OG image error:', err);
+    res.status(500).json({ error: 'OG image nahi ban saki', detail: err.message });
+  }
 }

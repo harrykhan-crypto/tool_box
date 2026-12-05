@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "node_modules/@vercel/og/dist/{noto-sans-v27-latin-regular.ttf,resvg.wasm}"
+    }
+  },
   "rewrites": [
     { "source": "/s/:code", "destination": "/api/go?code=:code" }
   ]
