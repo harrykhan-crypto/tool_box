@@ -486,3 +486,39 @@ code { font-family: var(--mono); background: rgba(124, 92, 255, .14); color: #c6
   .reveal { opacity: 1; transform: none; filter: none; }
   .glitch::before, .glitch::after { display: none; }
 }
+
+/* ---------- creator ---------- */
+.creator { width: min(1120px, calc(100% - 40px)); margin: 120px auto 0; }
+.creator-inner {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 300px 1fr; gap: 56px; align-items: center;
+  padding: 56px; border-radius: 28px; border: 1px solid var(--line2);
+  background: radial-gradient(500px 260px at 15% 50%, rgba(124, 92, 255, .22), transparent 70%), rgba(10, 12, 24, .7);
+}
+.avatar-wrap { position: relative; width: 280px; height: 280px; justify-self: center; }
+.avatar { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); border-radius: 50%; object-fit: cover; border: 3px solid var(--bg); }
+.avatar-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from var(--ang, 0deg), var(--accent), var(--accent2), var(--accent3), var(--accent)); animation: spin 6s linear infinite; box-shadow: 0 0 60px rgba(124, 92, 255, .45); }
+.avatar-status { position: absolute; bottom: 18px; right: 6px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-family: var(--mono); font-size: 12px; background: rgba(10, 12, 22, .9); border: 1px solid var(--line2); }
+.creator h2 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -.04em; line-height: 1; margin: 14px 0 0; }
+.creator-role { color: var(--accent2); font-size: 15px; margin: 18px 0 0; }
+.creator-bio { font-size: 17px; line-height: 1.7; margin: 14px 0 0; max-width: 620px; }
+.creator-chips { margin: 20px 0 0; }
+.creator-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 13px; color: var(--text); }
+.creator-chips svg { width: 15px; height: 15px; color: var(--accent2); }
+.socials { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 28px; }
+.social {
+  display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-size: 14px; font-weight: 500;
+  border: 1px solid var(--line2); background: rgba(255, 255, 255, .03); transition: transform .25s var(--ease), border-color .2s, background .2s, box-shadow .25s;
+}
+.social svg { width: 18px; height: 18px; }
+svg.fill, svg .fill { fill: currentColor; stroke: none; }
+.social:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(124, 92, 255, .12); box-shadow: 0 8px 24px rgba(124, 92, 255, .25); }
+.social[aria-label="WhatsApp"]:hover { border-color: #25d366; background: rgba(37, 211, 102, .12); box-shadow: 0 8px 24px rgba(37, 211, 102, .2); }
+.social[aria-label="Facebook"]:hover { border-color: #1877f2; background: rgba(24, 119, 242, .14); }
+.social[aria-label="Instagram"]:hover { border-color: #e1306c; background: rgba(225, 48, 108, .12); }
+@media (max-width: 860px) {
+  .creator-inner { grid-template-columns: 1fr; gap: 32px; padding: 36px 22px; text-align: center; }
+  .avatar-wrap { width: 220px; height: 220px; }
+  .creator-bio { margin-inline: auto; }
+  .creator-chips, .socials { justify-content: center; }
+  .creator .btn { white-space: normal; }
+}
