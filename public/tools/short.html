@@ -63,6 +63,7 @@
             <a class="tab" data-tab="invoice" href="/tools/invoice"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg><span>Invoice</span></a>
             <a class="tab" data-tab="og" href="/tools/og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></a>
             <a class="tab" data-tab="image" href="/tools/image"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M14 10l6-6M10 14l-6 6"/></svg><span>Image Compressor</span></a>
+            <a class="tab" data-tab="password" href="/tools/password"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg><span>Password</span></a>
             <a class="tab active" data-tab="short" aria-current="page" href="/tools/short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></a>
           </nav>
           <div class="side-foot">
@@ -272,7 +273,179 @@
             <div id="imgList" class="img-list"></div>
           </section>
 
-          <!-- 5. SHORT LINK -->
+          <!-- 5. PASSWORD GENERATOR -->
+          <section id="password" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Password Generator</h1>
+              <p class="lead">Strong passwords, passphrases and PINs from your browser’s cryptographic random generator. Nothing is stored or sent anywhere.</p>
+              <div class="pw-badges mono"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser</span><span><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>crypto.getRandomValues</span><span><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>Zero tracking</span></div>
+            </div>
+
+            <div class="subtabs pw-modes" role="tablist" aria-label="Generator type">
+              <button class="sub active" data-pw-mode="password" type="button">Password</button>
+              <button class="sub" data-pw-mode="passphrase" type="button">Passphrase</button>
+              <button class="sub" data-pw-mode="pronounceable" type="button">Pronounceable</button>
+              <button class="sub" data-pw-mode="pin" type="button">PIN</button>
+              <button class="sub" data-pw-mode="check" type="button">Check strength</button>
+            </div>
+
+            <div class="pw-presets" id="pwPresets">
+              <span class="hint">Quick presets</span>
+              <button type="button" class="pw-chip" data-preset="strong">16 chars, all types</button>
+              <button type="button" class="pw-chip" data-preset="alnum">Letters + digits only</button>
+              <button type="button" class="pw-chip" data-preset="clear">No look-alike characters</button>
+              <button type="button" class="pw-chip" data-preset="apikey">32-char API key</button>
+              <button type="button" class="pw-chip" data-preset="wifi">Wi-Fi friendly</button>
+              <button type="button" class="pw-chip" data-preset="phrase">6-word passphrase</button>
+              <button type="button" class="pw-chip" data-preset="pin6">6-digit PIN</button>
+            </div>
+
+            <div class="pw-grid">
+              <!-- OPTIONS -->
+              <div class="card pw-opts">
+                <div class="pw-card-head"><b>Options</b><span class="hint mono" id="pwOptSummary"></span></div>
+
+                <div class="pw-mode-opts" data-for="password">
+                  <div class="pw-len">
+                    <label for="pwLen">Length</label>
+                    <input type="number" id="pwLenNum" min="4" max="128" value="16" aria-label="Length" />
+                  </div>
+                  <input type="range" id="pwLen" min="4" max="128" value="16" />
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="pwLower" checked /><i></i>Lowercase <code>a-z</code></label>
+                    <label class="switch"><input type="checkbox" id="pwUpper" checked /><i></i>Uppercase <code>A-Z</code></label>
+                    <label class="switch"><input type="checkbox" id="pwDigits" checked /><i></i>Numbers <code>0-9</code></label>
+                    <label class="switch"><input type="checkbox" id="pwSymbols" checked /><i></i>Symbols <code>!@#$</code></label>
+                  </div>
+                  <details class="pw-adv" open>
+                    <summary>Advanced</summary>
+                    <label class="switch"><input type="checkbox" id="pwEach" checked /><i></i>At least one of each selected type</label>
+                    <label class="switch"><input type="checkbox" id="pwAmbig" /><i></i>Exclude look-alikes <code>0 O o 1 l I | ` ' "</code></label>
+                    <label class="switch"><input type="checkbox" id="pwNoRepeat" /><i></i>No repeated characters</label>
+                    <label class="switch"><input type="checkbox" id="pwStartLetter" /><i></i>Start with a letter</label>
+                    <div class="grid2">
+                      <label>Symbol set <input id="pwSymSet" class="mono" value="!@#$%^&amp;*()-_=+[]{};:,.?/~" spellcheck="false" /></label>
+                      <label>Exclude these <input id="pwExclude" class="mono" placeholder="e.g. {}[]" spellcheck="false" /></label>
+                    </div>
+                  </details>
+                </div>
+
+                <div class="pw-mode-opts" data-for="passphrase" hidden>
+                  <div class="pw-len">
+                    <label for="ppWords">Words</label>
+                    <input type="number" id="ppWordsNum" min="3" max="12" value="5" aria-label="Words" />
+                  </div>
+                  <input type="range" id="ppWords" min="3" max="12" value="5" />
+                  <div class="grid2">
+                    <label>Separator
+                      <select id="ppSep">
+                        <option value="-" selected>Hyphen  -</option>
+                        <option value=".">Dot  .</option>
+                        <option value="_">Underscore  _</option>
+                        <option value=" ">Space</option>
+                        <option value="">None</option>
+                        <option value="random">Random digit / symbol</option>
+                      </select>
+                    </label>
+                    <label>Capitalize
+                      <select id="ppCase">
+                        <option value="lower">lowercase</option>
+                        <option value="title" selected>Title Case</option>
+                        <option value="upper">UPPERCASE</option>
+                        <option value="random">rAndOm per word</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="ppNum" checked /><i></i>Add a number</label>
+                    <label class="switch"><input type="checkbox" id="ppSym" /><i></i>Add a symbol</label>
+                  </div>
+                  <p class="hint">Words come from the 2,048-word BIP39 English list — about 11 bits each. Easy to type, hard to guess.</p>
+                </div>
+
+                <div class="pw-mode-opts" data-for="pronounceable" hidden>
+                  <div class="pw-len">
+                    <label for="prLen">Length</label>
+                    <input type="number" id="prLenNum" min="6" max="40" value="12" aria-label="Length" />
+                  </div>
+                  <input type="range" id="prLen" min="6" max="40" value="12" />
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="prCap" checked /><i></i>Capitalize first letter</label>
+                    <label class="switch"><input type="checkbox" id="prDigits" checked /><i></i>Add 2 digits</label>
+                    <label class="switch"><input type="checkbox" id="prSym" /><i></i>Add a symbol</label>
+                  </div>
+                  <p class="hint">Alternating consonant–vowel syllables, so you can say it out loud. Lower entropy per character — make it longer.</p>
+                </div>
+
+                <div class="pw-mode-opts" data-for="pin" hidden>
+                  <div class="pw-len">
+                    <label for="pinLen">Digits</label>
+                    <input type="number" id="pinLenNum" min="4" max="12" value="6" aria-label="Digits" />
+                  </div>
+                  <input type="range" id="pinLen" min="4" max="12" value="6" />
+                  <div class="pw-toggles">
+                    <label class="switch"><input type="checkbox" id="pinObvious" checked /><i></i>Avoid obvious PINs <code>1111 1234 4321</code></label>
+                  </div>
+                </div>
+
+                <div class="pw-mode-opts" data-for="check" hidden>
+                  <label for="pwCheckIn">Your password</label>
+                  <div class="pw-check-in">
+                    <input type="password" id="pwCheckIn" class="mono" placeholder="Type or paste a password to test" autocomplete="off" spellcheck="false" />
+                    <button type="button" class="btn icon small" id="pwCheckEye" aria-label="Show password">Show</button>
+                  </div>
+                  <p class="hint">Checked only on this page — it never leaves your browser. Looks for common passwords, dictionary words, repeats, sequences and keyboard patterns.</p>
+                  <ul class="pw-tips" id="pwTips"></ul>
+                </div>
+
+                <div class="pw-foot" data-gen-only>
+                  <label class="switch"><input type="checkbox" id="pwClipClear" /><i></i>Clear clipboard 30s after copy</label>
+                  <span class="hint mono">Keys: <kbd>R</kbd> regenerate · <kbd>C</kbd> copy</span>
+                </div>
+              </div>
+
+              <!-- OUTPUT -->
+              <div class="pw-side">
+                <div class="card pw-out">
+                  <div class="pw-card-head">
+                    <b id="pwOutTitle">Generated</b><span class="hint mono" id="pwOutLen"></span>
+                    <div class="pw-actions">
+                      <button type="button" class="btn icon small" id="pwRegen" data-gen-only title="Regenerate (R)"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></button>
+                      <button type="button" class="btn icon small" id="pwHide" data-gen-only title="Hide / show"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button type="button" class="btn small" id="pwCopy" data-gen-only>Copy</button>
+                    </div>
+                  </div>
+                  <div class="pw-display mono" id="pwDisplay" aria-live="polite"></div>
+                  <div class="pw-meter" id="pwMeter"><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="pw-strength"><b id="pwLabel">—</b><span class="mono" id="pwBits"></span></div>
+                  <div class="pw-stats mono">
+                    <div><span>Fast offline attack</span><b id="pwCrackOff">—</b></div>
+                    <div><span>Online, rate-limited</span><b id="pwCrackOn">—</b></div>
+                    <div><span>Possible results</span><b id="pwSpace">—</b></div>
+                  </div>
+                  <p class="hint" id="pwNote"></p>
+                </div>
+
+                <div class="card pw-bulk" data-gen-only>
+                  <div class="pw-card-head"><b>Bulk</b><span class="hint mono">same options</span></div>
+                  <div class="row">
+                    <label class="inline">How many? <input type="number" id="pwBulkN" min="2" max="200" value="10" /></label>
+                    <button type="button" class="btn small" id="pwBulkGo">Generate list</button>
+                    <button type="button" class="btn ghost small" id="pwBulkCopy" hidden>Copy all</button>
+                    <button type="button" class="btn ghost small" id="pwBulkDl" hidden>Download .txt</button>
+                  </div>
+                  <ol class="pw-list mono" id="pwBulkList"></ol>
+                </div>
+
+                <div class="card pw-hist" data-gen-only>
+                  <div class="pw-card-head"><b>History</b><span class="hint mono">this tab only · click to copy</span><button type="button" class="btn icon small" id="pwHistClear">Clear</button></div>
+                  <ol class="pw-list mono" id="pwHist"><li class="hint">Nothing yet.</li></ol>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. SHORT LINK -->
           <section id="short" class="panel active">
             <div class="panel-head">
               <h1 data-scramble-panel>Link Shortener + QR</h1>

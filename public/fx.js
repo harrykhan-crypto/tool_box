@@ -57,6 +57,20 @@
     }, 2600);
   });
 
+  // looping password demo (landing tile) — real crypto randomness, colour-coded
+  qa('[data-pw-loop]').forEach((el) => {
+    const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?';
+    const color = (s) => s.replace(/[0-9]/g, '<span class="d">$&</span>').replace(/[!@#$%&*?]/g, '<span class="s">$&</span>');
+    const make = () => { const a = new Uint32Array(20); crypto.getRandomValues(a); return [...a].map((n) => pool[n % pool.length]).join(''); };
+    el.innerHTML = color(el.textContent);
+    if (reduce) return;
+    setInterval(() => {
+      if (document.hidden) return;
+      const pw = make();
+      scramble(el, pw, 700).then(() => { if (el.textContent === pw) el.innerHTML = color(pw); });
+    }, 2600);
+  });
+
   // ---------- Reveal on scroll (+ scramble headings) ----------
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
