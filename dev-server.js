@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.jpg': 'image/jpeg' };
 
 function vercelify(req, res, url, raw) {
   req.query = Object.fromEntries(url.searchParams);
@@ -40,6 +40,10 @@ http.createServer(async (req, res) => {
       vercelify(req, res, url, raw);
       return await mod.default(req, res);
     }
+
+    // vercel.json: /tools/* → app.html, aur cleanUrls (/app → app.html)
+    if (/^\/tools(\/[\w-]+)?\/?$/.test(url.pathname)) url.pathname = '/app.html';
+    else if (/^\/[\w-]+$/.test(url.pathname)) url.pathname += '.html';
 
     let file = path.join(root, 'public', decodeURIComponent(url.pathname));
     if (!file.startsWith(path.join(root, 'public'))) throw Object.assign(new Error(), { code: 'ENOENT' });

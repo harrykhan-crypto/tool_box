@@ -158,14 +158,35 @@
 
   // ---------- Nav state ----------
   const nav = document.querySelector('.nav');
-  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 20);
+  const onScroll = () => nav?.classList.toggle('scrolled', scrollY > 20);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // ---------- Feature tiles open a tool in the workspace ----------
-  qa('[data-open]').forEach((tile) => tile.addEventListener('click', () => {
-    const name = tile.dataset.open;
-    document.querySelector(`.tab[data-tab="${name}"]`)?.click();
-    document.getElementById('app').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  // ---------- Feature tiles open the tool on its own page ----------
+  qa('[data-open]').forEach((tile) => tile.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    location.href = '/tools/' + tile.dataset.open;
+  }));
+
+  // ---------- Back button: home par wapas (agar home se aaye to wahi scroll position) ----------
+  const back = document.getElementById('backBtn');
+  if (back) back.addEventListener('click', (e) => {
+    let fromHome = false;
+    try { const r = new URL(document.referrer); fromHome = r.origin === location.origin && !r.pathname.startsWith('/tools'); } catch {}
+    if (fromHome && history.length > 1) { e.preventDefault(); history.go(-(history.state?.depth || 1)); }
+  });
+
+  // ---------- Theme toggle (light / dark) ----------
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const applyTheme = (t) => {
+    document.documentElement.dataset.theme = t;
+    if (metaTheme) metaTheme.content = t === 'light' ? '#f5f6fb' : '#05060c';
+  };
+  applyTheme(document.documentElement.dataset.theme || 'dark');
+  qa('.theme-toggle').forEach((btn) => btn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch {}
+    qa('.glitch').forEach((g) => { g.classList.remove('burst'); void g.offsetWidth; g.classList.add('burst'); setTimeout(() => g.classList.remove('burst'), 400); });
   }));
 
   // ---------- Panel switch: scramble the title + update fake URL ----------
