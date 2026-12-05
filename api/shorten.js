@@ -3,20 +3,36 @@
 // GET  ?code=abc        -> us link ke stats (clicks)
 import crypto from 'node:crypto';
 import { allowMethods, getBody, getOrigin } from '../lib/http.js';
-import { getLink, setLinkIfNew, storeReady, storeMode } from '../lib/store.js';
+import { getLink, setLinkIfNew, storeReady, storeMode, storeSource, pingStore } from '../lib/store.js';
 
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randomCode = (n = 6) => Array.from(crypto.randomBytes(n), (b) => ALPHABET[b % ALPHABET.length]).join('');
 const RESERVED = new Set(['api', 'admin', 's', 'index', 'static']);
 
+const NOT_CONNECTED = 'The link database isn’t connected to this deployment yet. In Vercel: Storage → connect Upstash Redis to this project, then make a new Production deployment (Deployments → ⋯ → Redeploy).';
+const DB_DOWN = 'The link database didn’t respond. Please try again in a moment.';
+
 export default async function handler(req, res) {
   if (!allowMethods(req, res, ['GET', 'POST'])) return;
-  if (!storeReady) {
-    return res.status(503).json({
-      error: 'Database is not connected. Vercel dashboard → Storage → add Upstash Redis, then redeploy.',
-    });
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    return await handle(req, res);
+  } catch (e) {
+    console.error('shorten:', e);
+    const auth = /unauthori[sz]ed|WRONGPASS|invalid token|401/i.test(String(e?.message));
+    return res.status(503).json({ error: auth ? 'The link database rejected its credentials. In Vercel, reconnect the Upstash database to this project, then redeploy.' : DB_DOWN });
   }
+}
+
+async function handle(req, res) {
   const origin = getOrigin(req);
+
+  // GET /api/shorten (no code) → health check: is the database connected and answering?
+  if (req.method === 'GET' && !req.query.code) {
+    const ok = storeReady && (await pingStore());
+    return res.status(ok ? 200 : 503).json({ ok, storage: storeMode, source: storeSource, ...(ok ? {} : { error: NOT_CONNECTED }) });
+  }
+  if (!storeReady) return res.status(503).json({ error: NOT_CONNECTED });
 
   if (req.method === 'GET') {
     const code = String(req.query.code || '').trim();
@@ -27,14 +43,14 @@ export default async function handler(req, res) {
 
   const body = getBody(req);
   let url = String(body.url || '').trim();
-  if (!url) return res.status(400).json({ error: 'URL do' });
+  if (!url) return res.status(400).json({ error: 'Please enter a link to shorten.' });
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   try {
     const u = new URL(url);
-    if (!u.hostname.includes('.')) throw new Error();
+    if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) throw new Error();
     url = u.href;
   } catch {
-    return res.status(400).json({ error: 'Invalid URL' });
+    return res.status(400).json({ error: 'That doesn’t look like a valid link (e.g. https://example.com).' });
   }
 
   const alias = String(body.alias || '').trim();
