@@ -63,6 +63,7 @@
             <a class="tab" data-tab="invoice" href="/tools/invoice"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg><span>Invoice</span></a>
             <a class="tab" data-tab="og" href="/tools/og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></a>
             <a class="tab" data-tab="image" href="/tools/image"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M14 10l6-6M10 14l-6 6"/></svg><span>Image Compressor</span></a>
+            <a class="tab" data-tab="pdf" href="/tools/pdf"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg><span>PDF Tools</span></a>
             <a class="tab" data-tab="password" href="/tools/password"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg><span>Password</span></a>
             <a class="tab active" data-tab="short" aria-current="page" href="/tools/short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></a>
           </nav>
@@ -445,7 +446,97 @@
             </div>
           </section>
 
-          <!-- 6. SHORT LINK -->
+          <!-- 6. PDF TOOLS -->
+          <section id="pdf" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>PDF Tools</h1>
+              <p class="lead">Merge, split, organize, compress and turn images into PDFs — right in your browser. Your files are never uploaded anywhere.</p>
+              <div class="pw-badges mono"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Files never leave your device</span><span><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>No watermark · no sign-up</span><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>No size limits</span></div>
+            </div>
+
+            <div class="subtabs pdf-modes" role="tablist" aria-label="PDF tool">
+              <button class="sub active" type="button" data-pdf-mode="merge">Merge</button>
+              <button class="sub" type="button" data-pdf-mode="images">Images → PDF</button>
+              <button class="sub" type="button" data-pdf-mode="organize">Organize pages</button>
+              <button class="sub" type="button" data-pdf-mode="split">Split / Extract</button>
+              <button class="sub" type="button" data-pdf-mode="compress">Compress</button>
+            </div>
+
+            <div class="card pdf-card">
+              <p class="pdf-intro" id="pdfIntro"></p>
+              <label class="drop" id="pdfDrop">
+                <input type="file" id="pdfInput" hidden multiple />
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+                <b id="pdfDropTitle">Drop PDF files here or click to choose</b>
+                <span class="hint" id="pdfDropHint"></span>
+              </label>
+
+              <div class="pdf-mode-opts grid3" data-for="images" hidden>
+                <label>Page size
+                  <select id="imgPdfSize">
+                    <option value="a4" selected>A4 (210 × 297 mm)</option>
+                    <option value="letter">US Letter</option>
+                    <option value="fit">Same as image</option>
+                  </select>
+                </label>
+                <label>Orientation
+                  <select id="imgPdfOrient">
+                    <option value="auto" selected>Auto (match image)</option>
+                    <option value="portrait">Portrait</option>
+                    <option value="landscape">Landscape</option>
+                  </select>
+                </label>
+                <label>Margin
+                  <select id="imgPdfMargin">
+                    <option value="0">None</option>
+                    <option value="18" selected>Small</option>
+                    <option value="40">Large</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="pdf-mode-opts" data-for="split" hidden>
+                <div class="grid2">
+                  <label>How to split
+                    <select id="splitMethod">
+                      <option value="extract" selected>Extract selected pages into one PDF</option>
+                      <option value="each">Every page as its own PDF</option>
+                      <option value="ranges">Custom ranges (one PDF per range)</option>
+                      <option value="every">Every N pages</option>
+                    </select>
+                  </label>
+                  <label id="splitRangesWrap">Pages / ranges <input id="splitRanges" class="mono" placeholder="e.g. 1-3, 5, 8-" spellcheck="false" /></label>
+                  <label id="splitEveryWrap" hidden>Pages per file <input type="number" id="splitEvery" min="1" value="2" /></label>
+                </div>
+                <p class="hint" id="splitHint">Click pages to select them (Shift-click selects a range), or type pages above.</p>
+              </div>
+
+              <div class="pdf-mode-opts" data-for="compress" hidden>
+                <div class="pdf-levels" role="radiogroup" aria-label="Compression level">
+                  <label class="pdf-level"><input type="radio" name="pdfLevel" value="lossless" /><span><b>Lossless</b><small>Cleans up the file structure. Text stays selectable. Smaller savings.</small></span></label>
+                  <label class="pdf-level"><input type="radio" name="pdfLevel" value="recommended" checked /><span><b>Recommended</b><small>150 DPI, good quality. Best for scans and photo-heavy PDFs.</small></span></label>
+                  <label class="pdf-level"><input type="radio" name="pdfLevel" value="strong" /><span><b>Strong</b><small>100 DPI, smallest file. Fine for screens and sharing.</small></span></label>
+                </div>
+                <label class="switch"><input type="checkbox" id="pdfGray" /><i></i>Convert to grayscale (even smaller)</label>
+                <p class="hint">Recommended and Strong turn each page into an image, so text can't be selected or searched afterwards. If the result isn't smaller, you get your original back.</p>
+              </div>
+
+              <div class="pdf-toolbar" id="pdfToolbar" hidden></div>
+              <div class="pdf-items" id="pdfItems"></div>
+
+              <div class="row pdf-actions">
+                <button class="btn" type="button" id="pdfRun" disabled>Merge PDFs</button>
+                <button class="btn ghost" type="button" id="pdfAdd" hidden>+ Add more</button>
+                <button class="btn ghost" type="button" id="pdfClear" hidden>Start over</button>
+                <span class="hint mono" id="pdfSummary"></span>
+              </div>
+              <div class="pdf-progress" id="pdfProgress" hidden><i></i></div>
+              <p class="msg" id="pdfMsg"></p>
+            </div>
+            <div id="pdfResult"></div>
+          </section>
+
+          <!-- 7. SHORT LINK -->
           <section id="short" class="panel active">
             <div class="panel-head">
               <h1 data-scramble-panel>Link Shortener + QR</h1>
@@ -477,5 +568,6 @@
 
   <script src="/app.js"></script>
   <script src="/fx.js"></script>
+  <script type="module" src="/pdf-tools.js"></script>
 </body>
 </html>
