@@ -305,7 +305,8 @@ $('#shortForm').addEventListener('submit', async (e) => {
 });
 $('#statsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const code = $('#statsCode').value.trim().split('/').pop();
+  const code = $('#statsCode').value.trim().replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
+  if (!code) { $('#statsOut').innerHTML = '<div class="card msg bad">✗ Paste a short link or its code.</div>'; return; }
   try {
     const r = await api('/api/shorten?code=' + encodeURIComponent(code));
     $('#statsOut').innerHTML = `<div class="card kv">
