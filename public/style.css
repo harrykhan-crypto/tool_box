@@ -819,3 +819,42 @@ a.btn { text-decoration: none; }
 .pd-out b { font-size: 11px; } .pd-out span { font-size: 9.5px; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .pd-stack i { animation: none; transform: translateX(var(--x)) rotate(var(--r)); } }
 @media (max-width: 420px) { .pdf-demo { gap: 6px; padding: 22px 8px; } .pd-stack { margin: 0 30px; transform: scale(.85); } }
+
+/* ===== PDF Converter ===== */
+#convert [hidden] { display: none !important; }
+.cv-modes { margin-bottom: 14px; flex-wrap: wrap; }
+.cv-file { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(var(--fg-rgb), .03); }
+.cv-file svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.cv-file div { min-width: 0; }
+.cv-file b { display: block; color: var(--heading); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-file span { font-size: 12px; color: var(--muted); }
+.cv-opts { margin-top: 16px; }
+.cv-opts .pw-toggles { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-bottom: 12px; }
+#cvQualWrap output { float: right; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+#cvQualWrap input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--accent); }
+.cv-busy .drop { opacity: .5; pointer-events: none; }
+.cv-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, 40%), 1fr)); gap: 14px; margin-top: 14px; }
+.cv-img { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(var(--fg-rgb), .03); min-width: 0; }
+.cv-img-thumb { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 8px; background: rgba(var(--fg-rgb), .05); overflow: hidden; }
+.cv-img-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.cv-img figcaption b { display: block; font-size: 12.5px; color: var(--heading); }
+.cv-img figcaption span { font-size: 11px; color: var(--muted); }
+.cv-img .btn { justify-content: center; }
+.cv-text { width: 100%; min-height: 340px; margin-top: 14px; resize: vertical; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.cv-stage { padding: 0; overflow: hidden; }
+.cv-stage .pw-card-head { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cv-stage-scroll { max-height: 640px; overflow: auto; background: #e9ebf0; }
+.cv-stage-scroll .docx-wrapper { background: #e9ebf0; padding: 24px 16px; }
+.cv-stage-scroll .docx-wrapper > section.docx { box-shadow: 0 4px 20px rgba(0,0,0,.18); margin-bottom: 24px; }
+.cv-demo { display: grid; gap: 10px; padding: 22px 24px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(var(--bg-rgb), .55); }
+.cvd-row { display: flex; align-items: center; gap: 12px; opacity: 0; animation: cvdIn .6s var(--ease) forwards; }
+.cvd-row:nth-child(2) { animation-delay: .25s; } .cvd-row:nth-child(3) { animation-delay: .5s; }
+.cvd-row i { display: grid; place-items: center; width: 46px; height: 34px; flex-shrink: 0; border-radius: 7px; font: 700 11px var(--mono); font-style: normal; color: #fff; letter-spacing: .03em; }
+.cvd-row span { color: var(--accent2); font-size: 18px; }
+.cvd-row em { font-style: normal; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-pdf { background: linear-gradient(160deg, #ff5f6d, #d4145a); }
+.f-jpg { background: linear-gradient(160deg, #ffb347, #f7801e); }
+.f-txt { background: linear-gradient(160deg, #8e9aaf, #5b6478); }
+.f-doc { background: linear-gradient(160deg, #4f8cff, #2456d6); }
+@keyframes cvdIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cvd-row { animation: none; opacity: 1; } }
