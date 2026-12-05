@@ -46,6 +46,12 @@ export const TOOLS = [
     og: 'Merge · Split · Compress · JPG → PDF — no upload',
   },
   {
+    slug: 'convert', name: 'PDF Converter',
+    title: 'Free PDF Converter — PDF to JPG, PDF to Text, Word to PDF (No Upload)',
+    description: 'Convert PDF to JPG or PNG images, extract text from a PDF, and turn Word (.docx) documents into PDF — free, no signup, no watermark. Runs in your browser, so your files are never uploaded.',
+    og: 'PDF → JPG · PDF → Text · Word → PDF — no upload',
+  },
+  {
     slug: 'password', name: 'Password Generator',
     title: 'Free Password Generator — Strong Passwords, Passphrases & PINs',
     description: 'Generate strong random passwords, memorable passphrases, pronounceable passwords and PINs in your browser. Live strength meter, crack-time estimate, bulk export and a password strength checker. Nothing is sent or stored.',

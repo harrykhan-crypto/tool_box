@@ -64,6 +64,7 @@
             <a class="tab" data-tab="og" href="/tools/og"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>OG Image</span></a>
             <a class="tab" data-tab="image" href="/tools/image"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M14 10l6-6M10 14l-6 6"/></svg><span>Image Compressor</span></a>
             <a class="tab" data-tab="pdf" href="/tools/pdf"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg><span>PDF Tools</span></a>
+            <a class="tab" data-tab="convert" href="/tools/convert"><svg viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7v4M20 17v-4"/></svg><span>PDF Converter</span></a>
             <a class="tab" data-tab="password" href="/tools/password"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg><span>Password</span></a>
             <a class="tab" data-tab="short" href="/tools/short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></a>
           </nav>
@@ -536,7 +537,79 @@
             <div id="pdfResult"></div>
           </section>
 
-          <!-- 7. SHORT LINK -->
+          <!-- 7. PDF CONVERTER -->
+          <section id="convert" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>PDF Converter</h1>
+              <p class="lead">Convert PDF to JPG or PNG, pull the text out of a PDF, or turn a Word document into a PDF — all inside your browser. Nothing is uploaded.</p>
+              <div class="pw-badges mono"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Files never leave your device</span><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>No queue · no waiting for uploads</span><span><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Free · no watermark</span></div>
+            </div>
+
+            <div class="subtabs cv-modes" role="tablist" aria-label="Conversion">
+              <button class="sub active" type="button" data-cv-mode="img">PDF → JPG / PNG</button>
+              <button class="sub" type="button" data-cv-mode="text">PDF → Text</button>
+              <button class="sub" type="button" data-cv-mode="word">Word → PDF</button>
+            </div>
+
+            <div class="card cv-card">
+              <p class="pdf-intro" id="cvIntro"></p>
+              <label class="drop" id="cvDrop">
+                <input type="file" id="cvInput" hidden />
+                <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3"/></svg>
+                <b id="cvDropTitle">Drop a PDF here or click to choose</b>
+                <span class="hint" id="cvDropHint"></span>
+              </label>
+
+              <div class="cv-file" id="cvFile" hidden></div>
+
+              <div class="cv-opts" data-for="img" hidden>
+                <div class="grid3">
+                  <label>Format
+                    <select id="cvFormat">
+                      <option value="image/jpeg" selected>JPG (smaller)</option>
+                      <option value="image/png">PNG (lossless)</option>
+                    </select>
+                  </label>
+                  <label>Resolution
+                    <select id="cvDpi">
+                      <option value="72">72 DPI — screen, smallest</option>
+                      <option value="150" selected>150 DPI — standard</option>
+                      <option value="300">300 DPI — HD / print</option>
+                    </select>
+                  </label>
+                  <label id="cvQualWrap">JPG quality <output id="cvQualOut">90%</output>
+                    <input type="range" id="cvQual" min="50" max="100" value="90" />
+                  </label>
+                </div>
+                <label>Pages <input id="cvPages" class="mono" placeholder="All pages — or e.g. 1-3, 5" spellcheck="false" /></label>
+              </div>
+
+              <div class="cv-opts" data-for="text" hidden>
+                <div class="pw-toggles">
+                  <label class="switch"><input type="checkbox" id="cvSep" checked /><i></i>Mark where each page starts</label>
+                  <label class="switch"><input type="checkbox" id="cvLines" checked /><i></i>Keep original line breaks</label>
+                </div>
+                <label>Pages <input id="cvTextPages" class="mono" placeholder="All pages — or e.g. 1-3, 5" spellcheck="false" /></label>
+              </div>
+
+              <div class="row pdf-actions">
+                <button class="btn" type="button" id="cvRun" disabled>Convert</button>
+                <button class="btn ghost" type="button" id="cvPrint" hidden>Print / Save as PDF (selectable text)</button>
+                <button class="btn ghost" type="button" id="cvClear" hidden>Start over</button>
+              </div>
+              <div class="pdf-progress" id="cvProgress" hidden><i></i></div>
+              <p class="msg" id="cvMsg"></p>
+              <p class="hint" id="cvNote"></p>
+            </div>
+
+            <div id="cvWordStage" class="card cv-stage" hidden>
+              <div class="pw-card-head"><b>Preview</b><span class="hint mono" id="cvWordInfo"></span></div>
+              <div class="cv-stage-scroll"><div id="cvDocStyle"></div><div id="cvDoc"></div></div>
+            </div>
+            <div id="cvResult"></div>
+          </section>
+
+          <!-- 8. SHORT LINK -->
           <section id="short" class="panel">
             <div class="panel-head">
               <h1 data-scramble-panel>Link Shortener + QR</h1>
@@ -569,5 +642,6 @@
   <script src="/app.js"></script>
   <script src="/fx.js"></script>
   <script type="module" src="/pdf-tools.js"></script>
+  <script type="module" src="/convert.js"></script>
 </body>
 </html>
