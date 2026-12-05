@@ -66,6 +66,7 @@
             <a class="tab" data-tab="pdf" href="/tools/pdf"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg><span>PDF Tools</span></a>
             <a class="tab" data-tab="convert" href="/tools/convert"><svg viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7v4M20 17v-4"/></svg><span>PDF Converter</span></a>
             <a class="tab" data-tab="password" href="/tools/password"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg><span>Password</span></a>
+            <a class="tab" data-tab="calc" href="/tools/calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg><span>Calculators</span></a>
             <a class="tab active" data-tab="short" aria-current="page" href="/tools/short"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Short Link</span></a>
           </nav>
           <div class="side-foot">
@@ -610,6 +611,167 @@
           </section>
 
           <!-- 8. SHORT LINK -->
+          <section id="calc" class="panel">
+            <div class="panel-head">
+              <h1 data-scramble-panel>Calculators</h1>
+              <p class="lead">Loan installments, percentages, age and dates, and Zakat — everyday sums with clear answers. Results update as you type, and nothing is sent anywhere.</p>
+              <div class="pw-badges mono"><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Instant results</span><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Runs in your browser</span><span><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Free · no signup</span></div>
+            </div>
+
+            <div class="subtabs calc-modes" role="tablist" aria-label="Calculator">
+              <button class="sub active" type="button" role="tab" data-calc="loan">Loan / EMI</button>
+              <button class="sub" type="button" role="tab" data-calc="percent">Percentage</button>
+              <button class="sub" type="button" role="tab" data-calc="date">Age &amp; Date</button>
+              <button class="sub" type="button" role="tab" data-calc="zakat">Zakat</button>
+            </div>
+
+            <!-- LOAN / EMI -->
+            <div class="calc-mode active" data-mode="loan">
+              <div class="calc-grid">
+                <div class="card">
+                  <div class="pw-card-head"><b>Loan details</b><span class="hint">Car, home, bike or personal loan</span></div>
+                  <div class="grid2">
+                    <label>Loan amount<input id="lnAmount" type="number" inputmode="decimal" min="0" step="any" value="500000" data-save /></label>
+                    <label>Currency<select id="lnCur" data-save></select></label>
+                  </div>
+                  <div class="grid2">
+                    <label>Interest rate (% per year)<input id="lnRate" type="number" inputmode="decimal" min="0" max="100" step="any" value="18" data-save /></label>
+                    <label>Loan term
+                      <span class="calc-pair"><input id="lnTerm" type="number" inputmode="numeric" min="1" step="1" value="3" aria-label="Loan term" data-save /><select id="lnUnit" aria-label="Term unit" data-save><option value="12" selected>years</option><option value="1">months</option></select></span>
+                    </label>
+                  </div>
+                  <p class="hint">Uses the standard reducing-balance (EMI) formula that banks use. A 0% rate splits the loan into equal parts.</p>
+                </div>
+                <div class="card calc-out" aria-live="polite">
+                  <div class="pw-card-head"><b>Monthly installment</b></div>
+                  <div class="calc-big" id="lnEmi">—</div>
+                  <div class="calc-bar" id="lnBar" hidden><i class="p"></i><i class="r"></i></div>
+                  <div class="calc-legend hint" id="lnLegend" hidden><span><i class="p"></i>Principal</span><span><i class="r"></i>Interest</span></div>
+                  <div class="kv" id="lnKv"></div>
+                  <p class="msg bad" id="lnMsg"></p>
+                </div>
+              </div>
+              <div class="card calc-sched" id="lnSchedCard" hidden>
+                <div class="pw-card-head"><b>Repayment schedule</b>
+                  <div class="pw-actions">
+                    <div class="subtabs calc-view" role="tablist" aria-label="Schedule view"><button class="sub active" type="button" data-view="year">By year</button><button class="sub" type="button" data-view="month">By month</button></div>
+                    <button class="btn ghost small" type="button" id="lnCsv">Download CSV</button>
+                  </div>
+                </div>
+                <div class="calc-table-wrap"><table class="calc-table" id="lnTable"></table></div>
+              </div>
+            </div>
+
+            <!-- PERCENTAGE -->
+            <div class="calc-mode" data-mode="percent" hidden>
+              <div class="calc-pct">
+                <div class="card calc-q" data-pct="of">
+                  <p class="calc-sent">What is <input type="number" step="any" inputmode="decimal" value="25" aria-label="Percent" /> % of <input type="number" step="any" inputmode="decimal" value="4800" aria-label="Number" /> ?</p>
+                  <output class="calc-ans"></output>
+                </div>
+                <div class="card calc-q" data-pct="what">
+                  <p class="calc-sent"><input type="number" step="any" inputmode="decimal" value="45" aria-label="Part" /> is what % of <input type="number" step="any" inputmode="decimal" value="60" aria-label="Whole" /> ?</p>
+                  <output class="calc-ans"></output>
+                </div>
+                <div class="card calc-q" data-pct="change">
+                  <p class="calc-sent">% change from <input type="number" step="any" inputmode="decimal" value="1200" aria-label="Old value" /> to <input type="number" step="any" inputmode="decimal" value="1500" aria-label="New value" /></p>
+                  <output class="calc-ans"></output>
+                </div>
+                <div class="card calc-q" data-pct="discount">
+                  <p class="calc-sent">Price <input type="number" step="any" inputmode="decimal" value="3500" aria-label="Price" /> with <input type="number" step="any" inputmode="decimal" value="30" aria-label="Discount percent" /> % off</p>
+                  <output class="calc-ans"></output>
+                </div>
+                <div class="card calc-q" data-pct="addtax">
+                  <p class="calc-sent">Add <input type="number" step="any" inputmode="decimal" value="18" aria-label="Tax percent" /> % tax (GST / VAT) to <input type="number" step="any" inputmode="decimal" value="10000" aria-label="Amount" /></p>
+                  <output class="calc-ans"></output>
+                </div>
+                <div class="card calc-q" data-pct="removetax">
+                  <p class="calc-sent">Remove <input type="number" step="any" inputmode="decimal" value="18" aria-label="Tax percent" /> % tax from a total of <input type="number" step="any" inputmode="decimal" value="11800" aria-label="Total including tax" /></p>
+                  <output class="calc-ans"></output>
+                </div>
+              </div>
+            </div>
+
+            <!-- AGE & DATE -->
+            <div class="calc-mode" data-mode="date" hidden>
+              <div class="calc-grid">
+                <div class="card">
+                  <div class="pw-card-head"><b>Age calculator</b></div>
+                  <div class="grid2">
+                    <label>Date of birth<input id="agDob" type="date" value="2000-01-01" min="1800-01-01" max="2999-12-31" /></label>
+                    <label>Age on<input id="agOn" type="date" min="1800-01-01" max="2999-12-31" /></label>
+                  </div>
+                  <div class="calc-big sm" id="agOut" aria-live="polite">—</div>
+                  <div class="kv" id="agKv"></div>
+                </div>
+                <div class="card">
+                  <div class="pw-card-head"><b>Days between two dates</b></div>
+                  <div class="grid2">
+                    <label>From<input id="dfFrom" type="date" min="1800-01-01" max="2999-12-31" /></label>
+                    <label>To<input id="dfTo" type="date" min="1800-01-01" max="2999-12-31" /></label>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="dfIncl" /><i></i>Include the end date (+1 day)</label>
+                  <div class="calc-big sm" id="dfOut" aria-live="polite">—</div>
+                  <div class="kv" id="dfKv"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="pw-card-head"><b>Add or subtract from a date</b></div>
+                <div class="calc-add">
+                  <label>Start date<input id="adDate" type="date" min="1800-01-01" max="2999-12-31" /></label>
+                  <label>Add / subtract<select id="adSign"><option value="1">+ add</option><option value="-1">− subtract</option></select></label>
+                  <label>Amount<input id="adNum" type="number" inputmode="numeric" step="1" min="0" value="90" /></label>
+                  <label>Unit<select id="adUnit"><option value="d">days</option><option value="w">weeks</option><option value="m">months</option><option value="y">years</option></select></label>
+                </div>
+                <div class="calc-big sm" id="adOut" aria-live="polite">—</div>
+              </div>
+            </div>
+
+            <!-- ZAKAT -->
+            <div class="calc-mode" data-mode="zakat" hidden>
+              <div class="calc-grid">
+                <div>
+                  <div class="card">
+                    <div class="pw-card-head"><b>Today’s prices</b><span class="hint">Check your local market rate</span></div>
+                    <div class="grid2">
+                      <label>Currency<select id="zkCur" data-save></select></label>
+                      <label>Weights in<select id="zkUnit" data-save><option value="tola" selected>tola</option><option value="g">grams</option></select></label>
+                    </div>
+                    <div class="grid2">
+                      <label>Gold price per <span data-zk-unit>tola</span> (24k)<input id="zkGoldPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. today’s rate" data-save /></label>
+                      <label>Silver price per <span data-zk-unit>tola</span><input id="zkSilverPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. today’s rate" data-save /></label>
+                    </div>
+                    <label>Nisab based on
+                      <select id="zkBasis" data-save>
+                        <option value="silver" selected>Silver — 52.5 tola (612.36 g)</option>
+                        <option value="gold">Gold — 7.5 tola (87.48 g)</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="card">
+                    <div class="pw-card-head"><b>What you own</b></div>
+                    <div class="grid2">
+                      <label>Cash at home &amp; in bank<input id="zkCash" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                      <label>Savings, investments &amp; shares<input id="zkInvest" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                      <label>Gold you own (<span data-zk-unit>tola</span>)<input id="zkGold" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                      <label>Silver you own (<span data-zk-unit>tola</span>)<input id="zkSilver" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                      <label>Business stock (sale value)<input id="zkStock" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                      <label>Money others owe you<input id="zkOwed" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                    </div>
+                    <label>Debts and bills you must pay now<input id="zkDebt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" /></label>
+                  </div>
+                </div>
+                <div class="card calc-out" aria-live="polite">
+                  <div class="pw-card-head"><b>Zakat due</b><span class="hint">2.5% of zakatable wealth</span></div>
+                  <div class="calc-big" id="zkOut">—</div>
+                  <p class="calc-status" id="zkStatus"></p>
+                  <div class="kv" id="zkKv"></div>
+                  <p class="hint calc-note">Zakat is due on wealth above the nisab that you have held for one lunar year. Your home, car, furniture and personal items are not counted. This is a general guide — for special cases please ask a scholar.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section id="short" class="panel active">
             <div class="panel-head">
               <h1 data-scramble-panel>Link Shortener + QR</h1>
@@ -643,5 +805,6 @@
   <script src="/fx.js"></script>
   <script type="module" src="/pdf-tools.js"></script>
   <script type="module" src="/convert.js"></script>
+  <script type="module" src="/calc.js"></script>
 </body>
 </html>

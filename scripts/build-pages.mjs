@@ -58,6 +58,12 @@ export const TOOLS = [
     og: 'Passwords, passphrases & PINs · 100% in your browser',
   },
   {
+    slug: 'calc', name: 'Calculators',
+    title: 'Free Online Calculators — Loan EMI, Percentage, Age & Zakat Calculator',
+    description: 'Free loan EMI calculator with a repayment schedule, percentage and discount calculator, GST/tax calculator, age and date difference calculator, and a Zakat calculator in PKR with gold and silver nisab. Instant, no signup.',
+    og: 'Loan EMI · Percentage · Age & Date · Zakat',
+  },
+  {
     slug: 'short', name: 'Link Shortener',
     title: 'Free Link Shortener with QR Code & Click Stats',
     description: 'Shorten long links for free with a custom alias, get a QR code and track clicks. Simple, fast and no signup.',
