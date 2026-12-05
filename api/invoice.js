@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     .slice(0, 50)
     .map((i) => ({ desc: clean(i.desc, 200), qty: Number(i.qty) || 0, rate: Number(i.rate) || 0 }))
     .filter((i) => i.desc || i.qty || i.rate);
-  if (!items.length) return res.status(400).json({ error: 'Kam az kam ek item daalo' });
+  if (!items.length) return res.status(400).json({ error: 'Add at least one item' });
 
   const currency = CURRENCIES[b.currency] !== undefined ? b.currency : 'PKR';
   const subtotal = items.reduce((s, i) => s + i.qty * i.rate, 0);
