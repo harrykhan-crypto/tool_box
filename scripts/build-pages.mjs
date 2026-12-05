@@ -40,6 +40,12 @@ export const TOOLS = [
     og: 'JPG, PNG, WebP · in your browser, no upload',
   },
   {
+    slug: 'password', name: 'Password Generator',
+    title: 'Free Password Generator — Strong Passwords, Passphrases & PINs',
+    description: 'Generate strong random passwords, memorable passphrases, pronounceable passwords and PINs in your browser. Live strength meter, crack-time estimate, bulk export and a password strength checker. Nothing is sent or stored.',
+    og: 'Passwords, passphrases & PINs · 100% in your browser',
+  },
+  {
     slug: 'short', name: 'Link Shortener',
     title: 'Free Link Shortener with QR Code & Click Stats',
     description: 'Shorten long links for free with a custom alias, get a QR code and track clicks. Simple, fast and no signup.',

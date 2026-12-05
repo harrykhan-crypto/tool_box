@@ -19,7 +19,7 @@ const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)));
 
 // ===== Tabs: har tool ka apna URL (/tools/seo, /tools/invoice ...) =====
-const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice Generator', og: 'OG Image Generator', image: 'Image Compressor', short: 'Link Shortener' };
+const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice Generator', og: 'OG Image Generator', image: 'Image Compressor', password: 'Password Generator', short: 'Link Shortener' };
 const toolFromUrl = () => (location.pathname.match(/^\/tools\/([\w-]+)/) || [])[1] || location.hash.slice(1);
 let firstShow = true;
 function showTab(name) {
@@ -41,8 +41,8 @@ $$('.tab').forEach((b) => b.addEventListener('click', (e) => {
   showTab(name);
 }));
 addEventListener('popstate', () => showTab(toolFromUrl()));
-$$('.sub').forEach((b) => b.addEventListener('click', () => {
-  $$('.sub').forEach((x) => x.classList.toggle('active', x === b));
+$$('#dev .sub').forEach((b) => b.addEventListener('click', () => {
+  $$('#dev .sub').forEach((x) => x.classList.toggle('active', x === b));
   $$('.subpanel').forEach((p) => p.classList.toggle('active', p.id === 'sub-' + b.dataset.sub));
 }));
 
@@ -320,3 +320,398 @@ $('#statsForm').addEventListener('submit', async (e) => {
   const name = showTab(toolFromUrl());
   if (location.pathname !== '/tools/' + name) history.replaceState({ tool: name, depth: history.state?.depth || 1 }, '', '/tools/' + name);
 }
+
+// ===== Password Generator (everything stays in the browser) =====
+(() => {
+  const panel = $('#password'); if (!panel) return;
+  const LOWER = 'abcdefghijklmnopqrstuvwxyz', UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIGITS = '0123456789';
+  const AMBIG = new Set('0Oo1lI|`\'"');
+  const RAND_SEP = '0123456789!@#$%&*?', EXTRA_SYM = '!@#$%&*?';
+  const CONS = 'bcdfghjklmnprstvwz', VOW = 'aeiou';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+v) || lo));
+
+  // Unbiased random integer in [0, n) — rejection sampling, no modulo bias
+  const buf = new Uint32Array(1);
+  function rnd(n) {
+    if (n <= 1) return 0;
+    const lim = Math.floor(0x100000000 / n) * n;
+    do crypto.getRandomValues(buf); while (buf[0] >= lim);
+    return buf[0] % n;
+  }
+  const pick = (arr) => arr[rnd(arr.length)];
+  const falling = (n, m) => { if (n < m) return -Infinity; let t = 0; for (let i = 0; i < m; i++) t += Math.log2(n - i); return t; };
+
+  const st = { mode: 'password', hidden: false, value: '', words: null, history: [], bulk: [] };
+
+  // ---------- Password ----------
+  function pwConfig() {
+    const ex = new Set($('#pwExclude').value), amb = $('#pwAmbig').checked;
+    const clean = (str, onlySym) => [...new Set(str)].filter((c) => c.trim() && !ex.has(c) && !(amb && AMBIG.has(c)) && !(onlySym && /[a-z0-9]/i.test(c))).join('');
+    const sets = [];
+    if ($('#pwLower').checked) sets.push({ letter: true, c: clean(LOWER) });
+    if ($('#pwUpper').checked) sets.push({ letter: true, c: clean(UPPER) });
+    if ($('#pwDigits').checked) sets.push({ c: clean(DIGITS) });
+    if ($('#pwSymbols').checked) sets.push({ c: clean($('#pwSymSet').value, true) });
+    const live = sets.filter((x) => x.c.length);
+    return {
+      sets: live, pool: live.map((x) => x.c).join(''), letters: live.filter((x) => x.letter).map((x) => x.c).join(''),
+      len: clamp($('#pwLen').value, 4, 128), each: $('#pwEach').checked, noRep: $('#pwNoRepeat').checked, start: $('#pwStartLetter').checked,
+    };
+  }
+  // Exact entropy: count every string the generator can output (inclusion–exclusion over "type missing")
+  function pwLogCount(cfg, excluded) {
+    const s = excluded.reduce((t, x) => t + x.c.length, 0), P = cfg.pool.length - s, L = cfg.len;
+    if (!cfg.start) return cfg.noRep ? falling(P, L) : L * Math.log2(P);
+    const f = cfg.letters.length - excluded.filter((x) => x.letter).reduce((t, x) => t + x.c.length, 0);
+    if (f <= 0 || P <= 0) return -Infinity;
+    return Math.log2(f) + (cfg.noRep ? falling(P - 1, L - 1) : (L - 1) * Math.log2(P));
+  }
+  function pwBits(cfg) {
+    const base = pwLogCount(cfg, []);
+    if (!cfg.each) return { bits: base, accept: 1 };
+    let frac = 0; const n = cfg.sets.length;
+    for (let m = 0; m < 1 << n; m++) {
+      const ex = cfg.sets.filter((_, i) => m & (1 << i));
+      const lc = pwLogCount(cfg, ex);
+      if (lc > -Infinity) frac += (ex.length % 2 ? -1 : 1) * 2 ** (lc - base);
+    }
+    return { bits: base + Math.log2(Math.max(frac, 1e-300)), accept: frac };
+  }
+  function genPassword(cfg, acc) {
+    if (!cfg.pool) return { error: 'Pick at least one character type.' };
+    if (cfg.start && !cfg.letters) return { error: '“Start with a letter” needs lowercase or uppercase turned on.' };
+    if (cfg.noRep && cfg.len > cfg.pool.length) return { error: `Only ${cfg.pool.length} unique characters available — lower the length or allow repeats.` };
+    if (cfg.each && cfg.len < cfg.sets.length) return { error: 'Length is shorter than the number of character types.' };
+    if (acc < 1e-6) return { error: 'These options leave almost no valid passwords — relax a setting.' };
+    for (let tries = 0; tries < 20000; tries++) {
+      const avail = [...cfg.pool], out = [];
+      for (let i = 0; i < cfg.len; i++) {
+        const from = i === 0 && cfg.start ? [...cfg.letters].filter((c) => avail.includes(c)) : avail;
+        const c = pick(from); out.push(c);
+        if (cfg.noRep) avail.splice(avail.indexOf(c), 1);
+      }
+      const v = out.join('');
+      if (!cfg.each || cfg.sets.every((x) => [...v].some((c) => x.c.includes(c)))) return { value: v };
+    }
+    return { error: 'Could not satisfy these options — try relaxing them.' };
+  }
+
+  // ---------- Passphrase ----------
+  async function loadWords() {
+    if (st.words) return st.words;
+    const txt = await (await fetch('/words.txt')).text();
+    st.words = txt.split('\n').map((w) => w.trim()).filter(Boolean);
+    return st.words;
+  }
+  function genPassphrase() {
+    const W = st.words, n = clamp($('#ppWords').value, 3, 12), sepOpt = $('#ppSep').value, kase = $('#ppCase').value;
+    let bits = n * Math.log2(W.length);
+    const words = Array.from({ length: n }, () => {
+      const w = pick(W);
+      if (kase === 'title') return w[0].toUpperCase() + w.slice(1);
+      if (kase === 'upper') return w.toUpperCase();
+      if (kase === 'random') return rnd(2) ? w.toUpperCase() : w;
+      return w;
+    });
+    if (kase === 'random') bits += n;
+    if ($('#ppNum').checked) { const i = rnd(n); words[i] += pick(DIGITS); bits += Math.log2(10 * n); }
+    if ($('#ppSym').checked) { const i = rnd(n); words[i] += pick(EXTRA_SYM); bits += Math.log2(EXTRA_SYM.length * n); }
+    let v = words[0];
+    for (let i = 1; i < n; i++) v += (sepOpt === 'random' ? pick(RAND_SEP) : sepOpt) + words[i];
+    if (sepOpt === 'random') bits += (n - 1) * Math.log2(RAND_SEP.length);
+    return { value: v, bits, note: `${n} words from a ${W.length.toLocaleString()}-word list ≈ ${Math.log2(W.length).toFixed(0)} bits each.` };
+  }
+
+  // ---------- Pronounceable ----------
+  function genPronounceable() {
+    const L = clamp($('#prLen').value, 6, 40), dig = $('#prDigits').checked, sym = $('#prSym').checked;
+    const letters = L - (dig ? 2 : 0) - (sym ? 1 : 0);
+    let v = '', bits = 0;
+    for (let i = 0; i < letters; i++) { const set = i % 2 ? VOW : CONS; v += pick(set); bits += Math.log2(set.length); }
+    if ($('#prCap').checked) v = v[0].toUpperCase() + v.slice(1);
+    if (dig) { v += pick(DIGITS) + pick(DIGITS); bits += Math.log2(100); }
+    if (sym) { v += pick(EXTRA_SYM); bits += Math.log2(EXTRA_SYM.length); }
+    return { value: v, bits, note: 'Consonant–vowel syllables: easy to say, but fewer bits per character than a random password.' };
+  }
+
+  // ---------- PIN ----------
+  const obviousPin = (p) => /^(\d)\1+$/.test(p) || [...p].every((c, i) => !i || +c === +p[i - 1] + 1) || [...p].every((c, i) => !i || +c === +p[i - 1] - 1);
+  function genPin() {
+    const n = clamp($('#pinLen').value, 4, 12), avoid = $('#pinObvious').checked;
+    let v;
+    do v = Array.from({ length: n }, () => pick(DIGITS)).join(''); while (avoid && obviousPin(v));
+    const rejected = avoid ? 10 + 2 * Math.max(0, 11 - n) : 0;
+    return { value: v, bits: Math.log2(10 ** n - rejected), note: 'PINs are only safe where attempts are limited (phones, cards, lock screens).' };
+  }
+
+  // ---------- Strength checker ----------
+  const COMMON = new Set('password passw0rd p@ssw0rd 123456 1234567 12345678 123456789 1234567890 qwerty qwertyuiop asdfgh letmein welcome admin administrator iloveyou monkey dragon football baseball cricket sunshine princess master shadow superman batman trustno1 abc123 starwars whatever freedom login hello secret google facebook instagram pakistan karachi lahore islamabad india london michael jordan charlie robert thomas hunter ranger buster soccer hockey killer pepper ginger summer winter flower lovely loveme mustang access computer internet changeme default guest root toor test qazwsx zxcvbnm 111111 000000 654321 666666 121212 696969 987654321 harley'.split(' '));
+  const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', '1234567890'];
+  const LEET = { 4: 'a', '@': 'a', 3: 'e', 1: 'i', '!': 'i', 0: 'o', 5: 's', $: 's', 7: 't' };
+  function estimate(pw) {
+    const ch = [...pw], L = ch.length, tips = [];
+    let pool = 0;
+    const has = (re) => ch.some((c) => re.test(c));
+    if (has(/[a-z]/)) pool += 26; if (has(/[A-Z]/)) pool += 26; if (has(/[0-9]/)) pool += 10;
+    if (has(/[^\w\s]|_|\s/)) pool += 33; if (ch.some((c) => c.codePointAt(0) > 126)) pool += 100;
+    const per = Math.log2(Math.max(pool, 2)), cost = ch.map(() => per);
+    const cheap = (from, to, total) => { const was = cost.slice(from, to).reduce((a, b) => a + b, 0); for (let i = from; i < to; i++) cost[i] = 0; cost[from] = Math.min(was, total); };
+    const low = pw.toLowerCase(), norm = [...low].map((c) => LEET[c] || c).join('');
+    // common password (ignoring case, leetspeak and a short number/symbol tail)
+    const lowCore = low.replace(/[\d!@#$%^&*?._-]{0,4}$/, ''), normCore = [...lowCore].map((c) => LEET[c] || c).join('');
+    if ([low, norm, lowCore, normCore].some((x) => COMMON.has(x))) {
+      cheap(0, lowCore.length || L, 8); tips.push('This is (or is built on) one of the most common passwords — attackers try it first.');
+    }
+    // dictionary words (4+ letters)
+    const dict = st.words ? new Set(st.words) : null;
+    if (dict) {
+      let found = 0;
+      for (let i = 0; i < L; i++) for (let j = Math.min(L, i + 8); j >= i + 4; j--) {
+        if (dict.has(norm.slice(i, j))) { cheap(i, j, 11); found++; i = j - 1; break; }
+      }
+      if (found) tips.push(`Contains ${found} dictionary word${found > 1 ? 's' : ''} — words are guessed as a whole, not letter by letter.`);
+    }
+    // repeats, sequences, keyboard rows, years
+    let rep = 0, seq = 0, kb = 0;
+    for (let i = 0; i < L;) {
+      let j = i + 1; while (j < L && ch[j] === ch[i]) j++;
+      if (j - i >= 3) { cheap(i, j, per + Math.log2(j - i)); rep++; } i = j;
+    }
+    for (const dir of [1, -1]) for (let i = 0; i < L;) {
+      let j = i + 1; while (j < L && low.charCodeAt(j) - low.charCodeAt(j - 1) === dir && /[a-z0-9]/.test(low[j])) j++;
+      if (j - i >= 3) { cheap(i, j, per + 1); seq++; } i = j;
+    }
+    for (const row of ROWS) for (const r of [row, [...row].reverse().join('')]) for (let len = 6; len >= 4; len--) for (let k = 0; k + len <= r.length; k++) {
+      const idx = low.indexOf(r.slice(k, k + len)); if (idx >= 0 && cost[idx + 1]) { cheap(idx, idx + len, 6); kb++; }
+    }
+    // word-like letter runs not in our list (English text carries ~2.5 bits per letter)
+    let wordy = 0;
+    for (const m of norm.matchAll(/[a-z]{5,}/g)) {
+      const w = m[0], i = m.index, vow = (w.match(/[aeiouy]/g) || []).length / w.length;
+      if (vow >= 0.25 && vow <= 0.6 && !/[^aeiouy]{4}/.test(w) && cost.slice(i, i + w.length).every((c) => c === per)) { cheap(i, i + w.length, 4 + 2.5 * w.length); wordy++; }
+    }
+    if (wordy) tips.push('Looks like real words or names — attackers try those long before random letters.');
+    const yr = low.match(/(19|20)\d\d/); if (yr) { cheap(yr.index, yr.index + 4, 7); tips.push('Contains a year — birthdays and years are among the first guesses.'); }
+    if (rep) tips.push('Repeated characters (like “aaa” or “111”) add almost nothing.');
+    if (seq) tips.push('Sequences like “abc” or “123” are easy to guess.');
+    if (kb) tips.push('Keyboard patterns like “qwerty” or “asdf” are in every cracking list.');
+    if (L < 12) tips.push(`Only ${L} characters — aim for 14+ (or 5+ random words).`);
+    if (pool && pool <= 36 && L < 20) tips.push('Mix in more character types, or just make it much longer.');
+    const bits = Math.max(0, cost.reduce((a, b) => a + b, 0));
+    if (!tips.length) tips.push('No common patterns found. Use it for one account only, and keep it in a password manager.');
+    return { value: pw, bits, tips, estimate: true, note: 'Estimate based on length, character mix and known patterns — real attackers may know more about you.' };
+  }
+
+  // ---------- Strength / crack time ----------
+  const LEVELS = [[28, 'Very weak', 1, 'var(--bad)'], [36, 'Weak', 2, '#ff8a3d'], [60, 'Fair', 3, '#f5b800'], [80, 'Strong', 4, '#2bc4a0'], [Infinity, 'Very strong', 5, 'var(--ok)']];
+  function human(sec) {
+    if (!isFinite(sec) || sec > 3.15e7 * 1e15) return 'longer than the universe';
+    if (sec < 1) return 'instantly';
+    const units = [[60, 'second'], [60, 'minute'], [24, 'hour'], [365.25, 'day'], [1e3, 'year']];
+    let v = sec;
+    for (const [k, name] of units) { if (v < k) { const r = Math.round(v); return `${r} ${name}${r === 1 ? '' : 's'}`; } v /= k; }
+    v *= 1e3; // years
+    for (const [k, name] of [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']]) if (v >= k) return `${Math.round(v / k)} ${name} years`;
+    return `${Math.round(v)} years`;
+  }
+  function showStrength(bits, estimateMode) {
+    const lv = LEVELS.find((l) => bits < l[0]);
+    const meter = $('#pwMeter');
+    meter.style.setProperty('--pw-c', lv[3]);
+    $$('i', meter).forEach((seg, i) => seg.classList.toggle('on', i < lv[2]));
+    $('#pwLabel').textContent = lv[1]; $('#pwLabel').style.color = lv[3];
+    $('#pwBits').textContent = `${estimateMode ? '≈ ' : ''}${bits.toFixed(1)} bits of entropy`;
+    const guesses = 2 ** Math.max(0, bits - 1);
+    $('#pwCrackOff').textContent = human(guesses / 1e11);
+    $('#pwCrackOn').textContent = human(guesses / 10);
+    $('#pwSpace').innerHTML = bits < 30 ? Math.round(2 ** bits).toLocaleString() : `2<sup>${Math.floor(bits)}</sup> ≈ 10<sup>${Math.floor(bits * Math.LOG10E * Math.LN2)}</sup>`;
+  }
+  function clearStrength(msg) {
+    $$('#pwMeter i').forEach((s) => s.classList.remove('on'));
+    $('#pwLabel').textContent = msg || '—'; $('#pwLabel').style.color = '';
+    $('#pwBits').textContent = ''; ['#pwCrackOff', '#pwCrackOn', '#pwSpace'].forEach((s) => ($(s).textContent = '—'));
+  }
+
+  // ---------- Rendering (colour-coded, scramble reveal) ----------
+  const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789!@#$%&*?';
+  const charHtml = (c) => (/[0-9]/.test(c) ? `<span class="d">${c}</span>` : /[A-Za-z]/.test(c) ? esc(c) : `<span class="s">${esc(c)}</span>`);
+  let anim = 0;
+  function render(v, animate) {
+    const el = $('#pwDisplay'); cancelAnimationFrame(anim);
+    const ch = [...v];
+    const hide = st.mode === 'check' ? $('#pwCheckIn').type === 'password' : st.hidden;
+    const final = () => { el.innerHTML = hide ? '•'.repeat(Math.min(ch.length, 64)) : ch.map(charHtml).join(''); };
+    if (!animate || reduce || hide || ch.length > 80) return final();
+    const t0 = performance.now(), dur = 380, at = ch.map(() => Math.random() * dur);
+    const tick = (now) => {
+      const t = now - t0;
+      if (t >= dur) return final();
+      el.innerHTML = ch.map((c, i) => (t >= at[i] ? charHtml(c) : `<span class="g">${esc(GLYPHS[Math.floor(Math.random() * GLYPHS.length)])}</span>`)).join('');
+      anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  }
+
+  // ---------- Generate ----------
+  let histTimer;
+  async function generate(animate = true) {
+    const out = $('#pwDisplay');
+    let r;
+    if (st.mode === 'password') {
+      const cfg = pwConfig(), { bits, accept } = pwBits(cfg);
+      r = genPassword(cfg, accept);
+      if (!r.error) { r.bits = bits; r.note = `${cfg.pool.length}-character pool${cfg.each ? ' · every selected type guaranteed' : ''}${cfg.noRep ? ' · no repeats' : ''}.`; }
+      $('#pwOptSummary').textContent = `${cfg.len} chars · pool ${cfg.pool.length}`;
+    } else if (st.mode === 'passphrase') {
+      if (!st.words) { out.innerHTML = '<span class="hint">Loading word list…</span>'; try { await loadWords(); } catch { r = { error: 'Could not load the word list. Check your connection.' }; } }
+      r = r || genPassphrase();
+      $('#pwOptSummary').textContent = `${clamp($('#ppWords').value, 3, 12)} words`;
+    } else if (st.mode === 'pronounceable') { r = genPronounceable(); $('#pwOptSummary').textContent = `${clamp($('#prLen').value, 6, 40)} chars`; }
+    else if (st.mode === 'pin') { r = genPin(); $('#pwOptSummary').textContent = `${clamp($('#pinLen').value, 4, 12)} digits`; }
+    else return check();
+    if (r.error) {
+      st.value = ''; out.innerHTML = `<span class="pw-err">${esc(r.error)}</span>`; $('#pwOutLen').textContent = ''; $('#pwNote').textContent = ''; clearStrength('—');
+      return;
+    }
+    st.value = r.value;
+    render(r.value, animate);
+    $('#pwOutLen').textContent = `${[...r.value].length} characters`;
+    $('#pwNote').textContent = r.note || '';
+    showStrength(r.bits);
+    clearTimeout(histTimer);
+    histTimer = setTimeout(() => addHistory(r.value), 1200);
+  }
+  async function check() {
+    const v = $('#pwCheckIn').value;
+    if (!st.words) loadWords().then(() => st.mode === 'check' && check()).catch(() => {});
+    st.value = v;
+    $('#pwOptSummary').textContent = v ? `${[...v].length} chars` : '';
+    $('#pwOutLen').textContent = v ? `${[...v].length} characters` : '';
+    if (!v) { $('#pwDisplay').innerHTML = '<span class="hint">Type a password on the left to see how strong it is.</span>'; $('#pwTips').innerHTML = ''; $('#pwNote').textContent = ''; return clearStrength(); }
+    const r = estimate(v);
+    render(v, false);
+    showStrength(r.bits, true);
+    $('#pwNote').textContent = r.note;
+    $('#pwTips').innerHTML = r.tips.map((t) => `<li>${esc(t)}</li>`).join('');
+  }
+
+  // ---------- History & bulk ----------
+  function renderHistory() {
+    const ol = $('#pwHist');
+    ol.innerHTML = st.history.length
+      ? st.history.map((v, i) => `<li><button type="button" data-hist="${i}" title="Copy">${st.hidden ? '•'.repeat(Math.min([...v].length, 32)) : esc(v)}</button></li>`).join('')
+      : '<li class="hint">Nothing yet.</li>';
+  }
+  function addHistory(v) {
+    if (!v || st.history[0] === v) return;
+    st.history = [v, ...st.history.filter((x) => x !== v)].slice(0, 15);
+    renderHistory();
+  }
+  $('#pwHist').addEventListener('click', (e) => { const b = e.target.closest('[data-hist]'); if (b) doCopy(st.history[+b.dataset.hist], b); });
+  $('#pwHistClear').addEventListener('click', () => { st.history = []; renderHistory(); });
+
+  async function bulk() {
+    const n = clamp($('#pwBulkN').value, 2, 200); $('#pwBulkN').value = n;
+    if (st.mode === 'passphrase' && !st.words) await loadWords();
+    const list = [];
+    for (let i = 0; i < n; i++) {
+      let r;
+      if (st.mode === 'password') { const cfg = pwConfig(); r = genPassword(cfg, pwBits(cfg).accept); }
+      else r = { passphrase: genPassphrase, pronounceable: genPronounceable, pin: genPin }[st.mode]();
+      if (r.error) { setMsgBulk(r.error); return; }
+      list.push(r.value);
+    }
+    st.bulk = list;
+    $('#pwBulkList').innerHTML = list.map((v, i) => `<li><button type="button" data-bulk="${i}" title="Copy">${esc(v)}</button></li>`).join('');
+    $('#pwBulkCopy').hidden = $('#pwBulkDl').hidden = false;
+  }
+  const setMsgBulk = (t) => ($('#pwBulkList').innerHTML = `<li class="pw-err">${esc(t)}</li>`);
+  $('#pwBulkGo').addEventListener('click', bulk);
+  $('#pwBulkList').addEventListener('click', (e) => { const b = e.target.closest('[data-bulk]'); if (b) doCopy(st.bulk[+b.dataset.bulk], b); });
+  $('#pwBulkCopy').addEventListener('click', (e) => doCopy(st.bulk.join('\n'), e.currentTarget));
+  $('#pwBulkDl').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([st.bulk.join('\n') + '\n'], { type: 'text/plain' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${st.mode}s.txt` });
+    a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // ---------- Copy (optional clipboard auto-clear) ----------
+  let clipTimer;
+  async function doCopy(text, btn) {
+    if (!text) return;
+    await copy(text, btn);
+    addHistory(text);
+    clearTimeout(clipTimer);
+    if ($('#pwClipClear').checked) clipTimer = setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), 30000);
+  }
+  $('#pwCopy').addEventListener('click', (e) => doCopy(st.value, e.currentTarget));
+  $('#pwRegen').addEventListener('click', () => { addHistory(st.value); generate(); });
+  $('#pwHide').addEventListener('click', (e) => {
+    st.hidden = !st.hidden; e.currentTarget.classList.toggle('on', st.hidden);
+    render(st.value, false); renderHistory();
+  });
+  $('#pwDisplay').addEventListener('click', () => { if (st.mode !== 'check' && st.value) doCopy(st.value, $('#pwCopy')); });
+
+  // ---------- Modes, sliders, options ----------
+  function setMode(m) {
+    st.mode = m;
+    $$('[data-pw-mode]').forEach((b) => { b.classList.toggle('active', b.dataset.pwMode === m); b.setAttribute('aria-selected', b.dataset.pwMode === m); });
+    $$('.pw-mode-opts').forEach((d) => (d.hidden = d.dataset.for !== m));
+    $$('[data-gen-only]', panel).forEach((el) => (el.hidden = m === 'check'));
+    $('#pwPresets').hidden = m === 'check';
+    $('#pwOutTitle').textContent = m === 'check' ? 'Strength' : 'Generated';
+    $('#pwTips').innerHTML = '';
+    generate();
+    if (m === 'check') $('#pwCheckIn').focus();
+  }
+  $$('[data-pw-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.pwMode)));
+
+  for (const [r, n] of [['pwLen', 'pwLenNum'], ['ppWords', 'ppWordsNum'], ['prLen', 'prLenNum'], ['pinLen', 'pinLenNum']]) {
+    const range = $('#' + r), num = $('#' + n);
+    range.addEventListener('input', () => { num.value = range.value; generate(false); });
+    num.addEventListener('change', () => { num.value = range.value = clamp(num.value, +range.min, +range.max); generate(); });
+  }
+  $$('.pw-opts input:not([type="range"]):not([type="number"]):not(#pwCheckIn):not(#pwClipClear), .pw-opts select').forEach((el) =>
+    el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => generate()));
+  $('#pwCheckIn').addEventListener('input', check);
+  $('#pwCheckEye').addEventListener('click', (e) => {
+    const inp = $('#pwCheckIn'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password'; e.currentTarget.textContent = show ? 'Hide' : 'Show';
+    check();
+  });
+
+  const PRESETS = {
+    strong: { mode: 'password', pwLen: 16, pwLower: 1, pwUpper: 1, pwDigits: 1, pwSymbols: 1, pwEach: 1, pwAmbig: 0, pwNoRepeat: 0, pwStartLetter: 0, pwExclude: '' },
+    alnum: { mode: 'password', pwLen: 16, pwLower: 1, pwUpper: 1, pwDigits: 1, pwSymbols: 0, pwEach: 1, pwAmbig: 0, pwNoRepeat: 0, pwStartLetter: 0, pwExclude: '' },
+    clear: { mode: 'password', pwLen: 16, pwLower: 1, pwUpper: 1, pwDigits: 1, pwSymbols: 1, pwEach: 1, pwAmbig: 1, pwNoRepeat: 0, pwStartLetter: 0, pwExclude: '' },
+    apikey: { mode: 'password', pwLen: 32, pwLower: 1, pwUpper: 1, pwDigits: 1, pwSymbols: 0, pwEach: 1, pwAmbig: 0, pwNoRepeat: 0, pwStartLetter: 0, pwExclude: '' },
+    wifi: { mode: 'password', pwLen: 20, pwLower: 1, pwUpper: 1, pwDigits: 1, pwSymbols: 1, pwEach: 1, pwAmbig: 1, pwNoRepeat: 0, pwStartLetter: 1, pwExclude: '{}[]()<>;:,./\\`~^' },
+    phrase: { mode: 'passphrase', ppWords: 6, ppSep: '-', ppCase: 'title', ppNum: 1, ppSym: 0 },
+    pin6: { mode: 'pin', pinLen: 6, pinObvious: 1 },
+  };
+  $$('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+    const p = PRESETS[b.dataset.preset];
+    for (const [k, v] of Object.entries(p)) {
+      if (k === 'mode') continue;
+      const el = $('#' + k);
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+      const num = $('#' + k + 'Num'); if (num) num.value = v;
+    }
+    $$('[data-preset]').forEach((x) => x.classList.toggle('active', x === b));
+    setMode(p.mode);
+  }));
+  $('.pw-opts').addEventListener('input', (e) => { if (e.isTrusted) $$('[data-preset]').forEach((x) => x.classList.remove('active')); });
+
+  // Keyboard: R = regenerate, C = copy (when not typing)
+  document.addEventListener('keydown', (e) => {
+    if (!panel.classList.contains('active') || st.mode === 'check' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !['range', 'checkbox'].includes(t.type))) return;
+    if (e.key === 'r' || e.key === 'R') { e.preventDefault(); addHistory(st.value); generate(); }
+    else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); doCopy(st.value, $('#pwCopy')); }
+  });
+
+  $('[data-preset="strong"]').classList.add('active');
+  generate(false);
+})();
