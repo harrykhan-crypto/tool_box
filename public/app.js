@@ -18,14 +18,24 @@ async function api(url, opts = {}) {
 const b64enc = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)));
 
-// ===== Tabs (URL hash se yaad rehta hai) =====
+// ===== Tabs: har tool ka apna URL (/tools/seo, /tools/invoice ...) =====
+const TOOLS = { dev: 'Dev Tools', seo: 'SEO Checker', invoice: 'Invoice PDF', og: 'OG Image', short: 'Short Link' };
+const toolFromUrl = () => (location.pathname.match(/^\/tools\/([\w-]+)/) || [])[1] || location.hash.slice(1);
 function showTab(name) {
-  if (!['dev', 'seo', 'invoice', 'og', 'short'].includes(name)) name = 'dev';
+  if (!TOOLS[name]) name = 'dev';
   $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === name));
+  document.title = `${TOOLS[name]} — Toolbox`;
+  const crumb = $('#crumbTool'); if (crumb) crumb.textContent = TOOLS[name];
   if (name === 'og') updateOg();
+  return name;
 }
-$$('.tab').forEach((b) => b.addEventListener('click', () => { history.replaceState(null, '', '#' + b.dataset.tab); showTab(b.dataset.tab); }));
+$$('.tab').forEach((b) => b.addEventListener('click', () => {
+  const name = b.dataset.tab;
+  if (location.pathname !== '/tools/' + name) history.pushState({ tool: name, depth: (history.state?.depth || 1) + 1 }, '', '/tools/' + name);
+  showTab(name);
+}));
+addEventListener('popstate', () => showTab(toolFromUrl()));
 $$('.sub').forEach((b) => b.addEventListener('click', () => {
   $$('.sub').forEach((x) => x.classList.toggle('active', x === b));
   $$('.subpanel').forEach((p) => p.classList.toggle('active', p.id === 'sub-' + b.dataset.sub));
@@ -207,4 +217,7 @@ $('#statsForm').addEventListener('submit', async (e) => {
   } catch (err) { $('#statsOut').innerHTML = `<div class="card msg bad">✗ ${esc(err.message)}</div>`; }
 });
 
-showTab(location.hash.slice(1));
+{
+  const name = showTab(toolFromUrl());
+  if (location.pathname !== '/tools/' + name) history.replaceState({ tool: name, depth: history.state?.depth || 1 }, '', '/tools/' + name);
+}

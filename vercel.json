@@ -7,6 +7,17 @@
     }
   },
   "rewrites": [
-    { "source": "/s/:code", "destination": "/api/go?code=:code" }
+    {
+      "source": "/s/:code",
+      "destination": "/api/go?code=:code"
+    },
+    {
+      "source": "/tools",
+      "destination": "/app"
+    },
+    {
+      "source": "/tools/:tool",
+      "destination": "/app"
+    }
   ]
 }
