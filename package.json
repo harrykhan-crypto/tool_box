@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node dev-server.js"
+    "dev": "node dev-server.js",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "engines": {
     "node": ">=18"

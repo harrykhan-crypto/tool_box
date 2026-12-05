@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.jpg': 'image/jpeg', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
 
 function vercelify(req, res, url, raw) {
   req.query = Object.fromEntries(url.searchParams);
@@ -41,9 +41,9 @@ http.createServer(async (req, res) => {
       return await mod.default(req, res);
     }
 
-    // vercel.json: /tools/* → app.html, aur cleanUrls (/app → app.html)
-    if (/^\/tools(\/[\w-]+)?\/?$/.test(url.pathname)) url.pathname = '/app.html';
-    else if (/^\/[\w-]+$/.test(url.pathname)) url.pathname += '.html';
+    // vercel.json redirects + cleanUrls (/tools/seo → public/tools/seo.html)
+    if (/^\/(tools|app)\/?$/.test(url.pathname)) { res.writeHead(307, { Location: '/tools/dev' }); return res.end(); }
+    if (/^\/[\w/-]+[\w-]$/.test(url.pathname)) url.pathname += '.html';
 
     let file = path.join(root, 'public', decodeURIComponent(url.pathname));
     if (!file.startsWith(path.join(root, 'public'))) throw Object.assign(new Error(), { code: 'ENOENT' });
