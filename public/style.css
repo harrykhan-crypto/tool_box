@@ -645,18 +645,9 @@ input[type="range"] { padding: 0; height: 44px; accent-color: var(--accent); bac
 @media (max-width: 900px) { .tile.t-og { grid-column: 1 / -1; grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .tile.t-og { grid-column: auto; } }
 
-/* ===== Urdu tagline band ===== */
-.urdu-band {
-  position: relative; margin: 10px auto 40px; width: min(1100px, calc(100% - 32px));
-  padding: 26px 24px 22px; border-radius: 24px; text-align: center; overflow: hidden;
-  background: linear-gradient(100deg, #00e1ff, #b8ff3c 45%, #ffd60a 75%, #ff8fd0);
-  background-size: 200% 100%; animation: urduFlow 9s ease-in-out infinite alternate;
-  box-shadow: 0 20px 60px -20px rgba(0, 225, 255, .45);
-}
+/* ===== Urdu tagline ===== */
+.urdu-band { margin: 0 auto 24px; width: min(1100px, calc(100% - 32px)); text-align: center; }
 .urdu-line {
-  margin: 0; color: #000; font-family: 'Noto Nastaliq Urdu', serif; font-weight: 700;
+  margin: 0; color: var(--heading); font-family: 'Noto Nastaliq Urdu', serif; font-weight: 700;
   font-size: clamp(2rem, 6vw, 4.2rem); line-height: 2.3; padding-bottom: .15em;
 }
-.urdu-en { margin: 6px 0 0; color: #000; opacity: .72; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
-@keyframes urduFlow { to { background-position: 100% 0; } }
-@media (prefers-reduced-motion: reduce) { .urdu-band { animation: none; } }
