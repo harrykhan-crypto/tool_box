@@ -16,7 +16,7 @@ const h = (type, style, children) => ({ type, props: { style, children } });
 
 export default async function handler(req, res) {
   const searchParams = new URL(req.url, 'http://localhost').searchParams;
-  const title = (searchParams.get('title') || 'Apna title yahan likho').slice(0, 120);
+  const title = (searchParams.get('title') || 'Your title goes here').slice(0, 120);
   const subtitle = (searchParams.get('subtitle') || '').slice(0, 200);
   const site = (searchParams.get('site') || '').slice(0, 60);
   const t = THEMES[searchParams.get('theme')] || THEMES.gradient;
@@ -47,6 +47,6 @@ export default async function handler(req, res) {
     res.status(200).send(png);
   } catch (err) {
     console.error('OG image error:', err);
-    res.status(500).json({ error: 'OG image nahi ban saki', detail: err.message });
+    res.status(500).json({ error: 'Could not generate OG image', detail: err.message });
   }
 }

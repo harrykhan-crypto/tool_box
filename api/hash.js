@@ -8,10 +8,10 @@ export default function handler(req, res) {
   if (!allowMethods(req, res, ['POST'])) return;
   const { text } = getBody(req);
   if (typeof text !== 'string') {
-    return res.status(400).json({ error: '"text" field required hai' });
+    return res.status(400).json({ error: '"text" field is required' });
   }
   if (text.length > 1_000_000) {
-    return res.status(413).json({ error: 'Text bohat lamba hai (max 1MB)' });
+    return res.status(413).json({ error: 'Text is too long (max 1MB)' });
   }
   const result = {};
   for (const algo of ALGOS) {

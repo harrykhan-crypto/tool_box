@@ -26,6 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@700&text=%D8%A7%D8%A8%20%DB%81%D9%88%D8%A7%20%D8%A2%D9%BE%20%DA%A9%D8%A7%20%DA%A9%D8%A7%D9%85%20%D8%A2%D8%B3%D8%A7%D9%86%21&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -52,7 +53,7 @@
       <a href="/tools/dev" data-scramble>Tools</a>
     </nav>
     <div class="nav-right">
-      <button class="theme-toggle" type="button" aria-label="Light / dark mode badlo" title="Light / dark mode">
+      <button class="theme-toggle" type="button" aria-label="Switch light / dark mode" title="Light / dark mode">
         <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
@@ -75,8 +76,8 @@
     </h1>
 
     <p class="hero-sub reveal">
-      JSON, JWT, hashes, SEO audits, PDF invoices, social cards aur short links —
-      sab kuch ek hi jagah. <span class="hl">Fast. Free. Bina login.</span>
+      JSON, JWT, hashes, SEO audits, PDF invoices, social cards and short links —
+      all in one place. <span class="hl">Fast. Free. No login.</span>
     </p>
 
     <div class="hero-cta reveal">
@@ -89,6 +90,12 @@
       <div class="term-bar"><i></i><i></i><i></i><span class="mono">~/toolbox — zsh</span></div>
       <pre class="term-body mono" id="termBody"></pre>
     </div>
+  </section>
+
+  <!-- ===== URDU TAGLINE ===== -->
+  <section class="urdu-band reveal" aria-label="Now your work just got easy">
+    <p class="urdu-line" lang="ur" dir="rtl">اب ہوا آپ کا کام آسان!</p>
+    <p class="urdu-en mono">Now your work just got easy.</p>
   </section>
 
   <!-- ===== FLOWING MARQUEE ===== -->
@@ -124,7 +131,7 @@
       <article class="tile t-wide reveal spot" data-open="dev">
         <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div>
         <h3>Dev Toolbox</h3>
-        <p>JSON format/minify, Base64, URL encode, JWT decode, MD5/SHA hashes, UUIDs aur timestamps — 7 tools, ek tab.</p>
+        <p>JSON format/minify, Base64, URL encode, JWT decode, MD5/SHA hashes, UUIDs and timestamps — 7 tools, one tab.</p>
         <div class="chips mono"><span>JSON</span><span>JWT</span><span>SHA-256</span><span>UUID</span><span>Base64</span><span>Unix</span></div>
         <div class="code-flow mono" aria-hidden="true">
           <div class="cf-track">
@@ -138,7 +145,7 @@
       <article class="tile reveal spot" data-open="seo">
         <div class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
         <h3>SEO Checker</h3>
-        <p>Kisi bhi URL ka score, Google preview, OG tags aur issues — seconds mein.</p>
+        <p>Score any URL, see the Google preview, OG tags and issues — in seconds.</p>
         <div class="score-mini"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="trk"/><circle cx="18" cy="18" r="15.9" class="val"/></svg><b class="mono">92</b></div>
         <a class="tile-go" href="/tools/seo">Open →</a>
       </article>
@@ -146,7 +153,7 @@
       <article class="tile reveal spot" data-open="invoice">
         <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h5"/></svg></div>
         <h3>Invoice PDF</h3>
-        <p>Form bharo, branded PDF invoice download karo. Tax, discount, 6 currencies.</p>
+        <p>Fill the form, download a branded PDF invoice. Tax, discount, 6 currencies.</p>
         <a class="tile-go" href="/tools/invoice">Open →</a>
       </article>
 
@@ -154,15 +161,15 @@
       <article class="tile t-wide reveal spot" data-open="short">
         <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
         <h3>Link Shortener + QR</h3>
-        <p>Lambi links ko chhota karo, custom alias, QR code aur click analytics.</p>
-        <div class="link-demo mono"><span class="ld-long">https://bohat-lambi-link.com/blog/2026/how-to-deploy?utm_source=x</span><span class="ld-arrow">→</span><span class="ld-short">/s/<em data-scramble-loop>k9Xp2</em></span></div>
+        <p>Shorten long links with a custom alias, QR code and click analytics.</p>
+        <div class="link-demo mono"><span class="ld-long">https://a-very-long-link.com/blog/2026/how-to-deploy?utm_source=x</span><span class="ld-arrow">→</span><span class="ld-short">/s/<em data-scramble-loop>k9Xp2</em></span></div>
         <a class="tile-go" href="/tools/short">Open →</a>
       </article>
       <article class="tile t-full t-og reveal spot" data-open="og">
         <div class="tile-text">
           <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div>
           <h3>OG Image Generator</h3>
-          <p>1200×630 social cards, 5 themes. URL seedha <code>og:image</code> mein lagao — yeh preview bhi live API se ban raha hai.</p>
+          <p>1200×630 social cards, 5 themes. Drop the URL straight into <code>og:image</code> — this preview is rendered live by the API too.</p>
           <div class="chips mono"><span>gradient</span><span>dark</span><span>light</span><span>ocean</span><span>sunset</span></div>
           <a class="tile-go" href="/tools/og">Open →</a>
         </div>
@@ -171,7 +178,7 @@
       <article class="tile reveal spot" data-open="image">
         <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M14 10l6-6M10 14l-6 6"/></svg></div>
         <h3>Image Compressor</h3>
-        <p>JPG, PNG, WebP ka size kam karo aur resize karo. Browser mein hi — koi upload nahi.</p>
+        <p>Shrink and resize JPG, PNG and WebP. Right in your browser — no uploads.</p>
         <div class="size-demo mono"><span class="sd-from">2.4 MB</span><span class="sd-bar"><i></i></span><span class="sd-to">312 KB</span></div>
         <a class="tile-go" href="/tools/image">Open →</a>
       </article>
@@ -185,9 +192,9 @@
       <h2><span data-scramble-view>Three steps.</span> <span class="muted">Zero friction.</span></h2>
     </div>
     <div class="steps">
-      <div class="step reveal"><span class="step-n mono">01</span><h3>Pick a tool</h3><p>Sidebar se tool chuno — koi account, koi setup nahi.</p></div>
-      <div class="step reveal"><span class="step-n mono">02</span><h3>Paste &amp; run</h3><p>Data daalo, ek click. Zyada tar kaam aapke browser mein hi hota hai.</p></div>
-      <div class="step reveal"><span class="step-n mono">03</span><h3>Ship it</h3><p>Copy, download ya API URL apni site mein lagao. Done.</p></div>
+      <div class="step reveal"><span class="step-n mono">01</span><h3>Pick a tool</h3><p>Choose a tool from the sidebar — no account, no setup.</p></div>
+      <div class="step reveal"><span class="step-n mono">02</span><h3>Paste &amp; run</h3><p>Add your data, one click. Most of the work happens right in your browser.</p></div>
+      <div class="step reveal"><span class="step-n mono">03</span><h3>Ship it</h3><p>Copy, download or drop the API URL into your site. Done.</p></div>
     </div>
   </section>
 
@@ -201,7 +208,7 @@
       <div class="plan reveal spot">
         <div class="plan-name mono">HOBBY</div>
         <div class="plan-price">$0<span>/forever</span></div>
-        <p class="muted">Har tool, bina limit ke drama ke.</p>
+        <p class="muted">Every tool, no limits, no drama.</p>
         <ul class="checks">
           <li>All 6 tools</li><li>Unlimited PDF invoices</li><li>OG image API</li><li>Short links + QR</li><li>No signup</li>
         </ul>
@@ -211,7 +218,7 @@
         <div class="plan-badge mono">MOST POPULAR</div>
         <div class="plan-name mono">PRO</div>
         <div class="plan-price">$0<span>/forever</span></div>
-        <p class="muted">Haan, yeh bhi free hai. Seriously.</p>
+        <p class="muted">Yes, this is free too. Seriously.</p>
         <ul class="checks">
           <li>Everything in Hobby</li><li>Click analytics</li><li>Custom short-link aliases</li><li>Branded invoice colors</li><li>Public API access</li>
         </ul>
@@ -220,7 +227,7 @@
       <div class="plan reveal spot">
         <div class="plan-name mono">SELF-HOST</div>
         <div class="plan-price">Your<span>/vercel</span></div>
-        <p class="muted">Apne Vercel account par 2 minute mein deploy.</p>
+        <p class="muted">Deploy to your own Vercel account in 2 minutes.</p>
         <ul class="checks">
           <li>Full source code</li><li>Your own domain</li><li>Upstash Redis storage</li><li>Serverless functions</li><li>Node.js 18+</li>
         </ul>
@@ -236,10 +243,10 @@
       <h2><span data-scramble-view>Questions?</span> <span class="muted">Answers.</span></h2>
     </div>
     <div class="faq">
-      <details class="reveal"><summary>Kya yeh sach mein free hai?</summary><p>Haan. Koi signup, koi card, koi trial nahi. Saare tools free hain.</p></details>
-      <details class="reveal"><summary>Mera data kahan jata hai?</summary><p>JSON, Base64, URL encode, JWT, UUID, timestamp aur Image Compressor poori tarah aapke browser mein chalte hain — images kabhi upload nahi hoti. Hash, SEO check, invoice aur OG image ke liye request server par jati hai, lekin kuch save nahi hota — sirf short links database mein store hote hain.</p></details>
-      <details class="reveal"><summary>OG image ko apni site mein kaise lagaun?</summary><p>OG Image tool se URL copy karo aur apne page ke <code>&lt;meta property="og:image" content="..."&gt;</code> tag mein daal do.</p></details>
-      <details class="reveal"><summary>Apne Vercel par kaise deploy karun?</summary><p>Repo GitHub par push karo, vercel.com par "Add New → Project" se import karo aur Deploy dabao. Link shortener ke liye Storage tab se Upstash Redis (free) connect kar do.</p></details>
+      <details class="reveal"><summary>Is it really free?</summary><p>Yes. No signup, no card, no trial. Every tool is free.</p></details>
+      <details class="reveal"><summary>Where does my data go?</summary><p>JSON, Base64, URL encode, JWT, UUID, timestamp and the Image Compressor run entirely in your browser — images are never uploaded. Hash, SEO check, invoice and OG image requests go to the server, but nothing is saved — only short links are stored in the database.</p></details>
+      <details class="reveal"><summary>How do I add the OG image to my site?</summary><p>Copy the URL from the OG Image tool and paste it into your page’s <code>&lt;meta property="og:image" content="..."&gt;</code> tag.</p></details>
+      <details class="reveal"><summary>How do I deploy it on my own Vercel?</summary><p>Push the repo to GitHub, import it on vercel.com via "Add New → Project" and hit Deploy. For the link shortener, connect Upstash Redis (free) from the Storage tab.</p></details>
     </div>
   </section>
 
@@ -247,7 +254,7 @@
   <section class="cta reveal">
     <div class="cta-inner spot">
       <h2><span class="glitch" data-text="STOP SWITCHING TABS.">STOP SWITCHING TABS.</span></h2>
-      <p class="muted">Chhe tools. Ek workspace. Zero bakwaas.</p>
+      <p class="muted">Six tools. One workspace. Zero nonsense.</p>
       <a href="/tools/dev" class="btn btn-lg btn-glow"><span>Open the workspace</span><svg viewBox="0 0 24 24" class="i"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </section>
@@ -295,7 +302,7 @@
   <footer class="footer">
     <div class="footer-big" aria-hidden="true">TOOLBOX</div>
     <div class="footer-row">
-      <span class="mono">© 2026 Toolbox · Node.js + Vercel se bana ⚡</span>
+      <span class="mono">© 2026 Toolbox · Built with Node.js + Vercel ⚡</span>
       <span class="mono"><span class="live-dot"></span> All systems normal</span>
     </div>
   </footer>

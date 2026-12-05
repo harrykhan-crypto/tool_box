@@ -52,20 +52,20 @@ const actions = {
   'json-min'() { try { $('#jsonIn').value = JSON.stringify(JSON.parse($('#jsonIn').value)); setMsg($('#jsonMsg'), '✓ Minified'); } catch (e) { setMsg($('#jsonMsg'), '✗ ' + e.message, false); } },
   'json-copy'(btn) { copy($('#jsonIn').value, btn); },
   'b64-enc'() { $('#b64Out').value = b64enc($('#b64In').value); },
-  'b64-dec'() { try { $('#b64Out').value = b64dec($('#b64In').value.trim()); } catch { $('#b64Out').value = '✗ Yeh valid Base64 nahi hai'; } },
+  'b64-dec'() { try { $('#b64Out').value = b64dec($('#b64In').value.trim()); } catch { $('#b64Out').value = '✗ This is not valid Base64'; } },
   'url-enc'() { $('#urlOut').value = encodeURIComponent($('#urlIn').value); },
-  'url-dec'() { try { $('#urlOut').value = decodeURIComponent($('#urlIn').value); } catch { $('#urlOut').value = '✗ Decode nahi ho saka'; } },
+  'url-dec'() { try { $('#urlOut').value = decodeURIComponent($('#urlIn').value); } catch { $('#urlOut').value = '✗ Could not decode'; } },
   jwt() {
     const parts = $('#jwtIn').value.trim().split('.');
     try {
-      if (parts.length < 2) throw new Error('JWT mein 3 hisse hote hain (a.b.c)');
+      if (parts.length < 2) throw new Error('A JWT has 3 parts (a.b.c)');
       const head = JSON.parse(b64dec(parts[0])), body = JSON.parse(b64dec(parts[1]));
       $('#jwtHead').textContent = JSON.stringify(head, null, 2);
       $('#jwtBody').textContent = JSON.stringify(body, null, 2);
       if (body.exp) {
         const exp = new Date(body.exp * 1000);
         setMsg($('#jwtMsg'), (exp < new Date() ? '✗ Expire ho chuka: ' : '✓ Expire hoga: ') + exp.toLocaleString(), exp >= new Date());
-      } else setMsg($('#jwtMsg'), '✓ Decoded (exp field nahi hai)');
+      } else setMsg($('#jwtMsg'), '✓ Decoded (no exp field)');
     } catch (e) { $('#jwtHead').textContent = $('#jwtBody').textContent = ''; setMsg($('#jwtMsg'), '✗ ' + e.message, false); }
   },
   async hash(btn) {
@@ -84,7 +84,7 @@ const actions = {
     let d;
     if (/^\d{9,13}$/.test(v)) d = new Date(v.length > 10 ? +v : +v * 1000);
     else d = new Date(v.replace(' ', 'T'));
-    if (isNaN(d)) { $('#tsOut').innerHTML = '<p class="msg bad">✗ Samajh nahi aaya. Timestamp ya date likho.</p>'; return; }
+    if (isNaN(d)) { $('#tsOut').innerHTML = '<p class="msg bad">✗ Couldn’t parse that. Enter a timestamp or a date.</p>'; return; }
     const rows = { 'Local': d.toLocaleString(), 'UTC': d.toUTCString(), 'ISO 8601': d.toISOString(), 'Unix (sec)': Math.floor(d / 1000), 'Unix (ms)': +d };
     $('#tsOut').innerHTML = Object.entries(rows).map(([k, v]) => `<div class="kv-item"><b>${k}</b><span>${esc(v)}</span><button class="btn icon small" data-copy="${esc(v)}">Copy</button></div>`).join('');
   },
@@ -102,7 +102,7 @@ actions.uuid();
 $('#seoForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const out = $('#seoOut'), btn = e.submitter;
-  btn.disabled = true; out.innerHTML = '<div class="card">⏳ Check ho raha hai...</div>';
+  btn.disabled = true; out.innerHTML = '<div class="card">⏳ Checking...</div>';
   try {
     const d = await api('/api/meta?url=' + encodeURIComponent($('#seoUrl').value));
     const color = d.score >= 80 ? 'var(--ok)' : d.score >= 50 ? 'var(--warn)' : 'var(--bad)';
@@ -116,8 +116,8 @@ $('#seoForm').addEventListener('submit', async (e) => {
           <div class="hint">Status ${d.status} · ${d.timeMs} ms · ${d.https ? 'HTTPS ✓' : 'HTTP'} · ${d.images.total} images · ${d.links.internal} internal / ${d.links.external} external links</div>
         </div>
       </div>
-      ${d.issues.length ? `<div class="card"><b>Theek karne wali cheezein (${d.issues.length})</b><ul class="issues">${d.issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : '<div class="card">🎉 Koi bada masla nahi mila!</div>'}
-      <div class="card"><b>Google mein aisa dikhega</b>
+      ${d.issues.length ? `<div class="card"><b>Things to fix (${d.issues.length})</b><ul class="issues">${d.issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>` : '<div class="card">🎉 No major issues found!</div>'}
+      <div class="card"><b>How it looks on Google</b>
         <div class="preview" style="margin-top:10px"><div class="u">${esc(host)}</div><div class="t">${esc(d.title || '(no title)')}</div><div class="d">${esc(d.description || '(no description)')}</div></div>
       </div>
       <div class="card"><b>Social share preview</b>
@@ -141,7 +141,7 @@ const invForm = $('#invForm');
 function addItem(desc = '', qty = 1, rate = '') {
   const row = document.createElement('div');
   row.className = 'item';
-  row.innerHTML = `<input placeholder="Kaam / product" value="${esc(desc)}" data-f="desc"><input type="number" min="0" step="any" value="${qty}" data-f="qty" placeholder="Qty"><input type="number" min="0" step="any" value="${rate}" data-f="rate" placeholder="Rate"><button type="button" class="btn icon" title="Hatao">✕</button>`;
+  row.innerHTML = `<input placeholder="Work / product" value="${esc(desc)}" data-f="desc"><input type="number" min="0" step="any" value="${qty}" data-f="qty" placeholder="Qty"><input type="number" min="0" step="any" value="${rate}" data-f="rate" placeholder="Rate"><button type="button" class="btn icon" title="Remove">✕</button>`;
   row.querySelector('button').onclick = () => { row.remove(); invTotal(); };
   $('#items').append(row);
 }
@@ -174,7 +174,7 @@ invForm.addEventListener('submit', async (e) => {
     a.download = `invoice-${invForm.invoiceNo.value || '001'}.pdf`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setMsg($('#invMsg'), '✓ PDF download ho gayi');
+    setMsg($('#invMsg'), '✓ PDF downloaded');
   } catch (err) { setMsg($('#invMsg'), '✗ ' + err.message, false); }
   btn.disabled = false;
 });
@@ -200,7 +200,7 @@ function imgAdd(list) {
   img.files.push(...ok);
   $('#imgRun').disabled = !img.files.length;
   $('#imgClear').hidden = !img.files.length;
-  setMsg($('#imgMsg'), `${img.files.length} image${img.files.length === 1 ? '' : 's'} tayyar${skipped ? ` · ${skipped} file skip (sirf JPG, PNG, WebP, GIF, BMP)` : ''}`, !skipped);
+  setMsg($('#imgMsg'), `${img.files.length} image${img.files.length === 1 ? '' : 's'} ready${skipped ? ` · ${skipped} file${skipped === 1 ? '' : 's'} skipped (only JPG, PNG, WebP, GIF, BMP)` : ''}`, !skipped);
   imgRender();
 }
 function imgRender() {
@@ -213,7 +213,7 @@ function imgRender() {
         <b title="${esc(f.name)}">${esc(f.name)}</b>
         <span class="hint">${fmtBytes(f.size)}${r && !r.error ? ` → <b class="${saved > 0 ? 'ok' : ''}">${fmtBytes(r.blob.size)}</b> · ${r.w}×${r.h}` : ''}</span>
         ${r?.error ? `<span class="msg bad">✗ ${esc(r.error)}</span>` : ''}
-        ${r && !r.error ? (r.kept ? '<span class="hint">Original pehle se chhoti thi, wahi rakhi</span>' : `<span class="saved">−${saved}%</span>`) : ''}
+        ${r && !r.error ? (r.kept ? '<span class="hint">Original was already smaller, kept it</span>' : `<span class="saved">−${saved}%</span>`) : ''}
       </div>
       ${r && !r.error ? `<a class="btn small" href="${r.url}" download="${esc(r.name)}">Download</a>` : ''}
     </div>`;
@@ -230,7 +230,7 @@ async function imgCompress(file, type, quality, maxW) {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bmp, 0, 0, w, h);
   bmp.close?.();
-  const blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Encode nahi ho saki'))), type, quality));
+  const blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('Could not encode'))), type, quality));
   return { blob, w, h, resized: scale < 1 };
 }
 $('#imgInput').addEventListener('change', (e) => { imgAdd(e.target.files); e.target.value = ''; });
@@ -251,7 +251,7 @@ $('#imgRun').addEventListener('click', async (e) => {
   const fmt = $('#imgFormat').value, q = +$('#imgQuality').value / 100, maxW = +$('#imgMaxW').value || 0;
   let before = 0, after = 0;
   for (const [i, f] of img.files.entries()) {
-    setMsg($('#imgMsg'), `⏳ ${i + 1}/${img.files.length} compress ho rahi hai...`);
+    setMsg($('#imgMsg'), `⏳ ${i + 1}/${img.files.length} compressing...`);
     const type = fmt === 'auto' ? (EXT[f.type] ? f.type : 'image/png') : fmt;
     try {
       const out = await imgCompress(f, type, q, maxW);
@@ -262,12 +262,12 @@ $('#imgRun').addEventListener('click', async (e) => {
       img.results[i] = { blob, w: out.w, h: out.h, kept, name, url: URL.createObjectURL(blob) };
       before += f.size; after += blob.size;
     } catch (err) {
-      img.results[i] = { error: err.message || 'Yeh image nahi khul saki' };
+      img.results[i] = { error: err.message || 'Could not open this image' };
     }
     imgRender();
   }
   const pct = before ? Math.round((1 - after / before) * 100) : 0;
-  setMsg($('#imgMsg'), before ? `✓ ${fmtBytes(before)} → ${fmtBytes(after)} (${pct}% bachat)` : '✗ Koi image compress nahi ho saki', !!before);
+  setMsg($('#imgMsg'), before ? `✓ ${fmtBytes(before)} → ${fmtBytes(after)} (${pct}% saved)` : '✗ No image could be compressed', !!before);
   $('#imgAll').hidden = !img.results.some((r) => r && !r.error);
   btn.disabled = false;
 });
@@ -293,11 +293,11 @@ $('#shortForm').addEventListener('submit', async (e) => {
     $('#shortOut').innerHTML = `<div class="card result">
       <img src="${esc(r.qr)}" alt="QR code">
       <div>
-        <div class="hint">Aapka short link</div>
+        <div class="hint">Your short link</div>
         <div class="big"><a href="${esc(r.shortUrl)}" target="_blank" rel="noopener">${esc(r.shortUrl)}</a></div>
         <div class="hint" style="margin:6px 0 12px">→ ${esc(r.url)}</div>
         <div class="row"><button class="btn" data-copy="${esc(r.shortUrl)}">Copy link</button><a class="btn ghost" href="${esc(r.qr)}&size=800" download="qr-${esc(r.code)}.png">QR download</a></div>
-        ${r.storage === 'memory' ? '<p class="hint">⚠️ Local mode: links memory mein hain, server restart par mit jayenge.</p>' : ''}
+        ${r.storage === 'memory' ? '<p class="hint">⚠️ Local mode: links are kept in memory and will be lost when the server restarts.</p>' : ''}
       </div></div>`;
     $('#alias').value = '';
   } catch (err) { setMsg($('#shortMsg'), '✗ ' + err.message, false); }
@@ -311,8 +311,8 @@ $('#statsForm').addEventListener('submit', async (e) => {
     $('#statsOut').innerHTML = `<div class="card kv">
       <div class="kv-item"><b>Clicks</b><span style="font-size:22px">${r.clicks}</span><span></span></div>
       <div class="kv-item"><b>Short</b><span>${esc(r.shortUrl)}</span><span></span></div>
-      <div class="kv-item"><b>Asal URL</b><span>${esc(r.url)}</span><span></span></div>
-      <div class="kv-item"><b>Bana</b><span>${esc(new Date(r.createdAt).toLocaleString())}</span><span></span></div></div>`;
+      <div class="kv-item"><b>Original URL</b><span>${esc(r.url)}</span><span></span></div>
+      <div class="kv-item"><b>Created</b><span>${esc(new Date(r.createdAt).toLocaleString())}</span><span></span></div></div>`;
   } catch (err) { $('#statsOut').innerHTML = `<div class="card msg bad">✗ ${esc(err.message)}</div>`; }
 });
 

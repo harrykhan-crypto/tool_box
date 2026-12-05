@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (!link || !link.url) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.end('<h1 style="font-family:sans-serif;text-align:center;margin-top:20vh">404 — Yeh link nahi mila</h1><p style="text-align:center"><a href="/">Home</a></p>');
+    return res.end('<h1 style="font-family:sans-serif;text-align:center;margin-top:20vh">404 — Link not found</h1><p style="text-align:center"><a href="/">Home</a></p>');
   }
   await incrClicks(code);
   res.statusCode = 302;

@@ -19,7 +19,7 @@ export const TOOLS = [
     slug: 'seo', name: 'SEO Checker',
     title: 'Free SEO Checker — Meta Tags, Open Graph & Google Preview',
     description: 'Check any website’s SEO for free: title, meta description, Open Graph and Twitter tags, headings, canonical and a Google search preview with an SEO score.',
-    og: 'Meta tags, OG tags aur Google preview',
+    og: 'Meta tags, OG tags and Google preview',
   },
   {
     slug: 'invoice', name: 'Invoice Generator',
@@ -37,13 +37,13 @@ export const TOOLS = [
     slug: 'image', name: 'Image Compressor',
     title: 'Free Image Compressor — Compress & Resize JPG, PNG, WebP',
     description: 'Compress and resize JPG, PNG and WebP images online for free. Convert to WebP, set quality and max width. Runs in your browser — images are never uploaded.',
-    og: 'JPG, PNG, WebP · browser mein, upload nahi',
+    og: 'JPG, PNG, WebP · in your browser, no upload',
   },
   {
     slug: 'short', name: 'Link Shortener',
     title: 'Free Link Shortener with QR Code & Click Stats',
     description: 'Shorten long links for free with a custom alias, get a QR code and track clicks. Simple, fast and no signup.',
-    og: 'Short links, QR codes aur click stats',
+    og: 'Short links, QR codes and click stats',
   },
 ];
 
@@ -100,7 +100,7 @@ function renderTool(tpl, t) {
   html = html.replace(`<section id="${t.slug}" class="panel">`, `<section id="${t.slug}" class="panel active">`);
   html = html.replace(/<b id="crumbTool">[^<]*<\/b>/, `<b id="crumbTool">${esc(t.name)}</b>`);
   for (const check of [`class="tab active" data-tab="${t.slug}"`, `<section id="${t.slug}" class="panel active">`, `<link rel="canonical"`]) {
-    if (!html.includes(check)) throw new Error(`${t.slug}: template mein "${check}" nahi mila`);
+    if (!html.includes(check)) throw new Error(`${t.slug}: "${check}" not found in template`);
   }
   return html;
 }
@@ -108,7 +108,7 @@ function renderTool(tpl, t) {
 export async function build() {
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
   const tpl = await fs.readFile(path.join(root, 'templates/tool-page.html'), 'utf8');
-  if (!tpl.includes('  <!--SEO-->')) throw new Error('template mein <!--SEO--> marker nahi hai');
+  if (!tpl.includes('  <!--SEO-->')) throw new Error('<!--SEO--> marker missing from template');
   await fs.mkdir(path.join(root, 'public/tools'), { recursive: true });
   for (const t of TOOLS) await fs.writeFile(path.join(root, `public/tools/${t.slug}.html`), renderTool(tpl, t));
 
@@ -124,5 +124,5 @@ export async function build() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  build().then((n) => console.log(`✓ ${n} tool pages + sitemap.xml + robots.txt ban gaye`)).catch((e) => { console.error(e); process.exit(1); });
+  build().then((n) => console.log(`✓ ${n} tool pages + sitemap.xml + robots.txt generated`)).catch((e) => { console.error(e); process.exit(1); });
 }

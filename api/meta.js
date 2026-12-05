@@ -8,15 +8,15 @@ export default async function handler(req, res) {
   if (!allowMethods(req, res, ['GET'])) return;
 
   let target = String(req.query.url || '').trim();
-  if (!target) return res.status(400).json({ error: 'URL do, jaise ?url=example.com' });
+  if (!target) return res.status(400).json({ error: 'Provide a URL, e.g. ?url=example.com' });
   if (!/^https?:\/\//i.test(target)) target = 'https://' + target;
 
   let parsed;
   try { parsed = new URL(target); } catch {
-    return res.status(400).json({ error: 'URL theek nahi hai' });
+    return res.status(400).json({ error: 'Invalid URL' });
   }
   if (PRIVATE_HOST.test(parsed.hostname)) {
-    return res.status(400).json({ error: 'Private / local addresses check nahi ho sakte' });
+    return res.status(400).json({ error: 'Private / local addresses cannot be checked' });
   }
 
   const started = Date.now();
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     html = (await response.text()).slice(0, 3_000_000);
   } catch (err) {
     return res.status(502).json({
-      error: err.name === 'TimeoutError' ? 'Site ne 9 second mein jawab nahi diya' : `Site tak nahi pohanch sake: ${err.message}`,
+      error: err.name === 'TimeoutError' ? 'The site did not respond within 9 seconds' : `Could not reach the site: ${err.message}`,
     });
   }
   const timeMs = Date.now() - started;
@@ -90,18 +90,18 @@ export default async function handler(req, res) {
   // Simple score + suggestions
   const checks = [
     [data.status >= 200 && data.status < 300, `Page ne status ${data.status} diya`],
-    [data.https, 'Site HTTPS par nahi hai'],
-    [!!title, 'Title tag missing hai'],
-    [!title || (title.length >= 20 && title.length <= 65), `Title ${title?.length} characters ka hai (20–65 behtar hai)`],
-    [!!description, 'Meta description missing hai'],
-    [!description || (description.length >= 50 && description.length <= 160), `Description ${description?.length} characters ki hai (50–160 behtar hai)`],
-    [h1.length === 1, h1.length === 0 ? 'Koi H1 heading nahi hai' : `${h1.length} H1 headings hain (sirf 1 honi chahiye)`],
-    [!!data.viewport, 'Viewport meta tag nahi hai (mobile par masla)'],
-    [!!data.lang, '<html lang="..."> set nahi hai'],
-    [!!data.canonical, 'Canonical link nahi hai'],
-    [!!data.og.title && !!data.og.image, 'Open Graph title/image missing (social share par preview nahi aayega)'],
-    [imagesNoAlt === 0, `${imagesNoAlt} images ka alt text nahi hai`],
-    [timeMs < 2500, `Page slow hai (${timeMs} ms)`],
+    [data.https, 'Site is not served over HTTPS'],
+    [!!title, 'Title tag is missing'],
+    [!title || (title.length >= 20 && title.length <= 65), `Title is ${title?.length} characters (20–65 is better)`],
+    [!!description, 'Meta description is missing'],
+    [!description || (description.length >= 50 && description.length <= 160), `Description is ${description?.length} characters (50–160 is better)`],
+    [h1.length === 1, h1.length === 0 ? 'No H1 heading' : `${h1.length} H1 headings (there should be only 1)`],
+    [!!data.viewport, 'No viewport meta tag (breaks mobile)'],
+    [!!data.lang, '<html lang="..."> is not set'],
+    [!!data.canonical, 'No canonical link'],
+    [!!data.og.title && !!data.og.image, 'Open Graph title/image missing (no preview when shared on social)'],
+    [imagesNoAlt === 0, `${imagesNoAlt} images have no alt text`],
+    [timeMs < 2500, `Page is slow (${timeMs} ms)`],
   ];
   const issues = checks.filter(([ok]) => !ok).map(([, msg]) => msg);
   data.score = Math.round(((checks.length - issues.length) / checks.length) * 100);
